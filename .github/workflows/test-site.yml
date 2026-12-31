@@ -1,5 +1,7 @@
 # Runs by itself after every change in this repository:
 # all checks first, and only if every check passes, the test site is updated.
+# Security: every building block is fixed to one exact version, the checks run without any
+# rights to change something, and the published files never pass through the machine that ran the checks.
 name: Check and update the TEST site
 
 on:
@@ -7,8 +9,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: test-site
@@ -19,44 +20,63 @@ jobs:
     name: Automated checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - name: Get the new version
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: new
+          persist-credentials: false
       - name: Get the version that is live now
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/harada-2027
           path: live
-      - uses: actions/setup-python@v7
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/harada-2027
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - name: Install the test browser
         run: |
-          pip install --quiet -r new/tests/requirements.txt
+          pip install --quiet --require-hashes --only-binary :all: -r new/tests/requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Run all checks
+      - name: Run the checks
         run: python new/tests/run_tests.py --new new --live live --report report
       - name: Keep the report and screenshots
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report-and-screenshots
           path: report
+          if-no-files-found: ignore
           retention-days: 30
-      - name: Collect the website files
-        run: |
+
+  package:
+    name: Collect the website files
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Get the same version again, on a clean machine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: new
+          persist-credentials: false
+      - run: |
           mkdir site
           cp new/{index.html,app.js,style.css,icon.png,config.js,privacy.html} site/
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
 
   publish:
     name: Update the test site
-    needs: check
+    needs: package
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
@@ -65,4 +85,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
