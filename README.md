@@ -76,6 +76,8 @@ Good to know:
 
 ## How changes go live
 
+**Step-by-step manual: [HOW-TO-UPDATE.md](HOW-TO-UPDATE.md).** This section explains what happens behind it.
+
 ```
 change in harada-2027-test  ->  automated checks  ->  test site  ->  you try it  ->  "Publish to LIVE"  ->  checks again  ->  live site
 ```
@@ -102,6 +104,13 @@ Run it on your own computer: `pip install -r tests/requirements.txt`, `playwrigh
 - If the data format changes, raise `VER` in `app.js` and the version in `dataJSON`, keep `norm` able to read every older version, and add a sample to `tests/make_samples.py`.
 - Raise the `?v=` numbers in `index.html` when `app.js` or `style.css` changes.
 - Add a check for every new feature and for every bug that was found.
+
+### Security rules for changes
+
+- The page asks Google for one permission only: `drive.file`, the files this app made itself. Never add another.
+- The security policy in `index.html` lists every address the page may use. A check fails if it changes.
+- The pipeline uses fixed versions (long codes after `@`) and hashed packages. The checks run without rights to change anything.
+- Text typed by users is always passed through `esc()` before it goes into the page.
 
 ### Setting up the pipeline (once)
 

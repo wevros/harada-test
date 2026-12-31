@@ -13,7 +13,7 @@ const CFG=window.HARADA_CONFIG||{};
 /* Address of the owner's connection log (a Google Apps Script). Empty or not valid = no logging. */
 const LOG_SET=String(CFG.LOG_URL||'').trim(),LOG_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(LOG_SET)?LOG_SET:'';
 /* Second, stricter security policy: only Google and exactly this log address can be contacted */
-{const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content='connect-src https://www.googleapis.com https://accounts.google.com'+(LOG_URL?' '+LOG_URL+' https://script.googleusercontent.com':'');document.head.append(m);}
+{const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content='connect-src https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://accounts.google.com/gsi/'+(LOG_URL?' '+LOG_URL+' https://script.googleusercontent.com':'');document.head.append(m);}
 const PLANMAX=500,DEFT='My chart',LOGMAX=1000,DONE=['Reached','Not reached'];
 const DEF=['Health','Physical condition','Family','Family & Friends','Home','Work','Learn','Adventure'];
 const NAMES=DEF.map((n,i)=>String((CFG.PILLARS||[])[i]||n));
@@ -369,16 +369,18 @@ if(extra&&mode==='on'&&await addChart(extra.title,extra))delLS(key('',''));
 if(mode==='on')logConn();}catch(e){fail(e);}}
 function connect(){if(!ready)return;if(LOG_URL)setLS('notice',true);
 if(!(window.google&&google.accounts&&google.accounts.oauth2)){set('error','The Google sign-in script did not load. Check your connection or ad blocker, then reload the page.');return;}
-if(!client)client=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,
+if(!client)client=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,include_granted_scopes:false,
 callback:r=>{if(r.error||!r.access_token){set('error','Google sign-in failed: '+(r.error_description||r.error||'no access given')+'.');return;}
 if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE)){set('error','Drive access was not ticked on the Google screen. Connect again and allow it.');return;}
+/* Refuse a pass that can do more than reach this app's own files, whatever the reason */
+if(String(r.scope||'').split(/\s+/).some(x=>x&&x!==SCOPE&&!/^(openid|email|profile|https:\/\/www\.googleapis\.com\/auth\/userinfo\.(email|profile))$/.test(x))){set('error','Google gave this page more access than it needs, so the sign-in was refused. Tell the owner of this page.');return;}
 start(r.access_token,Date.now()+(+r.expires_in||3600)*1000);},
 error_callback:e=>{if(e&&e.type==='popup_failed_to_open')set('error','Your browser blocked the Google window. Allow pop-ups for this site and try again.');else set(token?'on':acct&&exp?'expired':'off');}});
 set('wait');client.requestAccessToken({prompt:'',login_hint:me&&me.email||undefined});}
 function disconnect(){persist();if(dirty()&&!armedOut){armedOut=true;$('hd-text').textContent='You have edits that are not in Drive yet. They stay in this browser for when you reconnect. Click Disconnect again to continue.';setTimeout(()=>{armedOut=false;bar();},6000);return;}
 armedOut=false;clearTimeout(saveT);
 /* Remove the browser copies of this account, except charts with edits that are not in Drive yet */
-if(store&&acct){const p=LS+'data:'+acct;for(const k of Object.keys(store))if(k===p||k.startsWith(p+':')){const x=getLS(k.slice(LS.length));if(!x||!x.data||x.data.updatedAt===x.base||!x.data.updatedAt)store.removeItem(k);}delLS('list:'+acct);}
+if(store&&acct){const p=LS+'data:'+acct;for(const k of Object.keys(store))if(k===p||k.startsWith(p+':')){const x=getLS(k.slice(LS.length));if(!x||!x.data||x.data.updatedAt===x.base||!x.data.updatedAt)store.removeItem(k);}delLS('list:'+acct);delLS('cur:'+acct);delLS('logged:'+acct);}
 token=null;exp=0;rev=remote=null;me=null;acct=cid='';charts=[];loading=false;delLS('me');try{sessionStorage.removeItem('harada-token'+TAG);sessionStorage.removeItem('harada-cur'+TAG);}catch(e){}
 const c=slot('','');S=c?c.data:blank();base=c?c.base:'';sel=0;mode='off';renderAll();}
 $('hd-btns').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;
