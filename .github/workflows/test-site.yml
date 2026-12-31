@@ -28,12 +28,15 @@ jobs:
         with:
           path: new
           persist-credentials: false
+      - name: Find the live repository (same name, without -test)
+        id: live
+        run: echo "repo=${GITHUB_REPOSITORY%-test}" >> "$GITHUB_OUTPUT"
       - name: Get the version that is live now
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: live
           persist-credentials: false
-          repository: ${{ github.repository_owner }}/harada-2027
+          repository: ${{ steps.live.outputs.repo }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
