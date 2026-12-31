@@ -5,6 +5,8 @@ A one-page planning tool: 8 pillars, 8 actions each, scored every month. Each pe
 | File | What it is |
 |---|---|
 | `index.html`, `app.js`, `style.css`, `icon.png` | The app |
+| `tests/` | Automated checks (only in the test repository) |
+| `.github/workflows/` | The pipeline |
 | `config.js` | Your Google client ID, the address of the connection log and the starting pillar names. The only file to edit |
 | `privacy.html` | Privacy policy. It describes the connection log, so change it if you turn the log off |
 
@@ -14,7 +16,7 @@ A one-page planning tool: 8 pillars, 8 actions each, scored every month. Each pe
 
 1. Sign in at https://github.com with a personal account, or create one.
 2. Click **+**, then **New repository**. Name it `harada-2027`, set it to **Public** and create it.
-3. Choose **uploading an existing file**, drag in all seven files, then click **Commit changes**.
+3. Choose **uploading an existing file**, drag in the seven files `index.html`, `app.js`, `style.css`, `icon.png`, `config.js`, `privacy.html` and `README.md`, then click **Commit changes**.
 4. Go to **Settings > Pages**. Under **Source** pick **Deploy from a branch**, choose branch **main** and folder **/ (root)**, then **Save**.
 5. Wait up to 10 minutes, then open `https://YOUR-USERNAME.github.io/harada-2027/`.
 
@@ -70,28 +72,44 @@ Good to know:
 - **File names:** `Harada 2027 - TITLE.json`. A chart made before there were several charts keeps the name `harada-2027.json` until it is renamed. The test site uses `Harada 2027 TEST - TITLE.json`.
 - **Deleting** a chart moves its file to the bin of Google Drive.
 - **Change log:** the last 1000 changes per chart, saved in the chart's own file. Edits to the same field within 10 minutes count as one change.
-- **Stars:** one per pillar per month. A star from the version with permanent stars is placed in both December 2026 and January 2027.
+- **Stars and action plans:** one star per pillar per month, with a free-text plan and a result (reached or not reached). A star from the version with permanent stars is placed in both December 2026 and January 2027.
 
-## Changing the app safely
+## How changes go live
 
-Never change the live site first. Use a second repository named `harada-2027-test` (the name must end in `-test`). It shows a TEST label and uses its own browser copy and its own Drive files, so it cannot touch real charts. The same client ID works for both.
+```
+change in harada-2027-test  ->  automated checks  ->  test site  ->  you try it  ->  "Publish to LIVE"  ->  checks again  ->  live site
+```
 
-1. Upload the changed files to `harada-2027-test` and wait until the change is visible.
-2. Check on a computer and on a phone:
-   - Connect Google Drive works
-   - An edit shows "Saved in Google Drive"
-   - Reload: the edit is still there
-   - Import an export from your live chart: everything shows correctly
-   - Score, spotlight, action plan and Next work
-   - Create a second chart, switch, rename and delete it
-   - The change log shows what you did
-   - A row appears in your connection log
-3. Upload exactly the same files to `harada-2027`.
-4. Open the live site and check that your own chart loads.
+1. **Every change goes into `harada-2027-test`.** The checks start by themselves (tab **Actions**, a few minutes). Only if all of them pass, the test site is updated. If one fails, the test site keeps the old version and GitHub emails you.
+2. **Try it** on https://YOUR-USERNAME.github.io/harada-2027-test/, on a computer and a phone.
+3. **Approve:** in the repository `harada-2027`, open **Actions > Publish to LIVE > Run workflow**. This is the approval. It takes exactly what is on the test site, runs all checks again, including the upgrade of a chart from the version that is live now, and only then updates the live site.
 
-**Undo a bad update:** open the previous version of the file under **Commits**, download it and upload it again. This does not work across a change of data format: once a chart is saved in the new format, an older page refuses to open it, to protect the data. In that case fix the new version instead.
+Each live version gets a label such as `live-20270105-1830`.
 
-**For whoever changes the code:** if the data format changes, raise `VER` in `app.js` and the version in `dataJSON`, and keep `norm` able to read every older version. Pages with a lower `VER` refuse to overwrite newer data. Raise the `?v=` numbers in `index.html` with each update so browsers load the new files.
+**Go back to an earlier version:** run **Publish to LIVE** and type the label. This is refused if the earlier version cannot read charts saved by the current one.
+
+**Never upload files to `harada-2027` directly.** They would not go live, and the next publish replaces them.
+
+### What the checks cover
+
+`tests/run_tests.py` runs a real browser against a simulated Google Drive: saving, upgrading, several charts, two accounts, conflicts, lost connections, action plans, the change log, the connection log, security and the phone layout. It never touches a real Drive or the real log, and it uses invented charts only. Each run has a report with screenshots at the bottom of its page under **Actions**.
+
+What it cannot check is the real Google sign-in. That is why step 2 stays necessary.
+
+Run it on your own computer: `pip install -r tests/requirements.txt`, `playwright install chromium`, then `python tests/run_tests.py --new . --live ../harada-2027`.
+
+**For whoever changes the code**
+- If the data format changes, raise `VER` in `app.js` and the version in `dataJSON`, keep `norm` able to read every older version, and add a sample to `tests/make_samples.py`.
+- Raise the `?v=` numbers in `index.html` when `app.js` or `style.css` changes.
+- Add a check for every new feature and for every bug that was found.
+
+### Setting up the pipeline (once)
+
+1. In both repositories: **Settings > Pages > Source: GitHub Actions**.
+2. `harada-2027-test` needs the folder `tests` and the file `.github/workflows/test-site.yml`.
+3. `harada-2027` needs the file `.github/workflows/publish-live.yml`.
+
+GitHub's upload box skips folders that start with a dot. Create the two workflow files with **Add file > Create new file** and type the full name, including `.github/workflows/`.
 
 ## Good to know
 

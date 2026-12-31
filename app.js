@@ -14,7 +14,7 @@ const CFG=window.HARADA_CONFIG||{};
 const LOG_SET=String(CFG.LOG_URL||'').trim(),LOG_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(LOG_SET)?LOG_SET:'';
 /* Second, stricter security policy: only Google and exactly this log address can be contacted */
 {const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content='connect-src https://www.googleapis.com https://accounts.google.com'+(LOG_URL?' '+LOG_URL+' https://script.googleusercontent.com':'');document.head.append(m);}
-const DEFT='My chart',LOGMAX=1000,DONE=['Reached','Not reached'];
+const PLANMAX=500,DEFT='My chart',LOGMAX=1000,DONE=['Reached','Not reached'];
 const DEF=['Health','Physical condition','Family','Family & Friends','Home','Work','Learn','Adventure'];
 const NAMES=DEF.map((n,i)=>String((CFG.PILLARS||[])[i]||n));
 const POS=[0,1,2,5,8,7,6,3];
@@ -31,7 +31,7 @@ const one=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
 const titleOf=v=>one(v).slice(0,60)||DEFT;
 /* One star per pillar per month, with an action plan and a result. Version 3 had one permanent star: it moves to Dec 2026 and Jan 2027. */
 function starsOf(p){const o={},ok=i=>Number.isInteger(i)&&i>=0&&i<8;
-if(p.stars&&typeof p.stars==='object'){for(let m=0;m<MON.length;m++){const x=p.stars[mk(m)];if(x&&ok(x.i))o[mk(m)]={i:x.i,plan:String(x.plan||'').slice(0,240),done:DONE.includes(x.done)?x.done:''};}}
+if(p.stars&&typeof p.stars==='object'){for(let m=0;m<MON.length;m++){const x=p.stars[mk(m)];if(x&&ok(x.i))o[mk(m)]={i:x.i,plan:String(x.plan||'').slice(0,PLANMAX),done:DONE.includes(x.done)?x.done:''};}}
 else if(ok(p.spotlight))for(const m of [0,1])o[mk(m)]={i:p.spotlight,plan:'',done:''};
 return o;}
 function logOf(l){return(Array.isArray(l)?l:[]).filter(x=>x&&ts(x.t)).slice(-LOGMAX).map(x=>({t:new Date(ts(x.t)).toISOString(),k:String(x.k||''),w:String(x.w||''),a:String(x.a||''),b:String(x.b||'')}));}
@@ -75,6 +75,7 @@ app.innerHTML=`<h2 class="sr-only hm-sr">Interactive Harada chart for 2027: a ce
 <button type="button" class="hm-btn" id="hm-ftog" aria-expanded="false">Show full chart</button>
 <div class="hm-fw"><div class="hm-grid" id="hm-grid"></div></div>
 <p class="hm-muted" style="margin:8px 0 0">Latest monthly score:<span class="hm-key s-b"></span>Behind<span class="hm-key s-o"></span>On track<span class="hm-key s-a"></span>Ahead<span class="hm-key spot"></span><b>Spotlight</b> <span id="hm-legm"></span> (border follows the score). Click any cell to edit or score it.</p>
+<div class="hm-card" id="hm-trk"></div>
 </div>
 <div class="hm-side">
 <div class="hm-card" id="hm-thc">
@@ -99,7 +100,7 @@ app.innerHTML=`<h2 class="sr-only hm-sr">Interactive Harada chart for 2027: a ce
 </div>
 </div>
 </div>
-<nav id="hm-nav" aria-label="Views"><button type="button" data-v="chart">Chart</button><button type="button" data-v="score">Score</button><button type="button" data-v="more">More</button></nav>`;
+<nav id="hm-nav" aria-label="Views"><button type="button" data-v="chart">Chart</button><button type="button" data-v="score">Score</button><button type="button" data-v="plans">Plans</button><button type="button" data-v="more">More</button></nav>`;
 function cell(cls,txt,attrs,ph){const has=String(txt).trim()!=='';return `<button type="button" class="hm-c ${cls}${has?'':' empty'}" ${attrs}><span>${has?esc(txt):ph}</span></button>`;}
 function renderGrid(){let h='';
 for(let b=0;b<9;b++){
@@ -109,24 +110,23 @@ $('hm-grid').innerHTML=h;
 $('hm-legm').textContent=mlab(month);
 $('hm-ov').innerHTML=[0,1,2,3,4,5,6,7,8].map(b=>{const mid=b===4,k=POS.indexOf(b),p=mid?null:S.pillars[k],st=mid?null:starAt(p,month),n=mid?(S.theme.trim()||'Theme'):(p.name.trim()||'Pillar '+(k+1));
 return `<button type="button" class="hm-tile${mid?' mid':''}" ${mid?'data-k="theme"':`data-p="${k}"`}><span class="hm-box" aria-hidden="true">${[0,1,2,3,4,5,6,7,8].map(c=>{if(c===4)return '<b></b>';if(mid)return '<i></i>';const q=POS.indexOf(c),a=p.actions[q],l=latest(a);return `<i class="${a.text.trim()?'f ':''}${l?SCLS[l.v]:''}${st&&st.i===q?' sp':''}"></i>`;}).join('')}</span><span class="hm-tn">${esc(n)}</span></button>`;}).join('');}
-function go(v){app.dataset.v=v;for(const b of $('hm-nav').children)b.setAttribute('aria-current',b.dataset.v===v?'page':'false');if(v==='score'){fitAll();chipIn();}if(phone())window.scrollTo(0,0);}
+function go(v){app.dataset.v=v;for(const b of $('hm-nav').children)b.setAttribute('aria-current',b.dataset.v===v?'page':'false');if(v!=='chart')fitAll();if(v==='score')chipIn();if(phone())window.scrollTo(0,0);}
 function chipIn(){const w=$('hm-chips'),c=w.querySelector('.on');if(c&&phone())w.scrollLeft=c.offsetLeft-w.offsetLeft-(w.clientWidth-c.offsetWidth)/2;}
 function fit(t){t.style.height='auto';if(t.scrollHeight)t.style.height=(t.scrollHeight+2)+'px';}
 function fitAll(){for(const t of document.querySelectorAll('.hm-txt'))fit(t);}
 function renderChips(){$('hm-chips').innerHTML=S.pillars.map((p,i)=>`<button type="button" class="hm-chip${i===sel?' on':''}" data-p="${i}">${esc(p.name.trim()||'Pillar '+(i+1))}</button>`).join('');chipIn();}
 function scoreLine(k){const a=S.pillars[sel].actions[k],off=a.text.trim()?'':' disabled',cur=a.scores[mk(month)]||'';
-return `<div class="hm-segs" role="group" aria-label="${MON[month]} score for action ${k+1}">${SCORES.map(v=>`<button type="button" class="hm-seg ${SCLS[v]}${cur===v?' on':''}" data-a="score" data-i="${k}" data-v="${v}" aria-pressed="${cur===v}"${off}>${v}</button>`).join('')}</div><div class="hm-ms">${MON.map((n,m)=>{const v=a.scores[mk(m)];return `<button type="button" class="hm-m ${v?SCLS[v]:''}${m===month?' cur':''}${m===0?' st':''}" data-a="month" data-i="${k}" data-m="${m}" title="${long(m)}: ${v||'not scored'}" aria-label="${long(m)}: ${v||'not scored'}">${m===0?'D':n[0]}</button>`;}).join('')}</div>`;}
+return `<div class="hm-segs" role="group" aria-label="${MON[month]} score for action ${k+1}">${SCORES.map(v=>`<button type="button" class="hm-seg ${SCLS[v]}${cur===v?' on':''}" data-a="score" data-i="${k}" data-v="${v}" aria-pressed="${cur===v}"${off}>${v}</button>`).join('')}</div><div class="hm-ms">${MON.map((n,m)=>{const v=a.scores[mk(m)],sx=starAt(S.pillars[sel],m),sm=sx&&sx.i===k?' star'+(sx.done==='Reached'?' yes':sx.done?' no':''):'',tip=long(m)+': '+(v||'not scored')+(sm?', starred'+(sx.done?', plan '+sx.done.toLowerCase():''):'');return `<button type="button" class="hm-m ${v?SCLS[v]:''}${sm}${m===month?' cur':''}${m===0?' st':''}" data-a="month" data-i="${k}" data-m="${m}" title="${tip}" aria-label="${tip}">${m===0?'D':n[0]}</button>`;}).join('')}</div>`;}
 function star(k){const p=S.pillars[sel],b=$('hm-star'+k),has=!!p.actions[k].text.trim(),st=starAt(p,month),on=!!st&&st.i===k;b.disabled=!has;b.classList.toggle('on',on);b.textContent=on?'\u2605':'\u2606';b.setAttribute('aria-pressed',on);b.title=on?'Remove from the spotlight of '+mlab(month):'Put in the spotlight for '+mlab(month)+' (one per pillar)';}
 function renderScores(){for(let k=0;k<8;k++){$('hm-s'+k).innerHTML=scoreLine(k);$('hm-s'+k).parentNode.classList.toggle('nil',!S.pillars[sel].actions[k].text.trim());star(k);}$('hm-month').value=month;renderSpot();}
-function planHint(){const h=$('hm-planh'),t=$('hm-plan');if(!h||!t)return;const v=t.value.trim();h.textContent=!v?'One sentence you can check at the end of the month.':/\d/.test(v)?'':'Add a number, so you can tell at the end of the month whether you reached it.';h.className=v&&!/\d/.test(v)?'hm-warn':'hm-muted';
-for(const b of document.querySelectorAll('[data-a="done"]'))b.disabled=!v;}
 function renderSpot(){const p=S.pillars[sel],st=starAt(p,month),pv=lastStar(p,month);let h='';
 if(st)h=`<div class="hm-spb on"><span class="hm-muted">Spotlight for ${mlab(month)}</span><b class="hm-spa">${esc(p.actions[st.i].text)}</b>
-<label class="hm-lbl" for="hm-plan">Action plan: one sentence with a number</label><textarea class="hm-in hm-txt" rows="1" id="hm-plan" data-f="plan" maxlength="240" enterkeyhint="done" placeholder="e.g. Run 3 times a week and reach 45 km by the 31st">${esc(st.plan)}</textarea><p id="hm-planh" class="hm-muted"></p>
-<span class="hm-lbl">Did you reach it?</span><div class="hm-segs" role="group" aria-label="Did you reach the plan">${DONE.map(v=>`<button type="button" class="hm-seg ${v==='Reached'?'s-a':'s-b'}${st.done===v?' on':''}" data-a="done" data-v="${v}" aria-pressed="${st.done===v}">${v}</button>`).join('')}</div>`;
+<label class="hm-lbl" for="hm-plan">Action plan for ${mlab(month)}</label><textarea class="hm-in hm-txt" rows="1" id="hm-plan" data-f="plan" maxlength="${PLANMAX}" placeholder="What will you do this month?">${esc(st.plan)}</textarea><p class="hm-muted">Tip: make it quantifiable (how much, how often, by when), so it is easy to tell whether you reached it.</p>
+<span class="hm-lbl">Did you reach it?</span>${doneBtns(sel,st)}`;
 else h=`<div class="hm-spb"><span class="hm-muted">No spotlight for ${mlab(month)} yet. Star one action below${pv?', or keep the one from '+mlab(pv.m)+':':'.'}</span>${pv?`<button type="button" class="hm-btn hm-keep" data-a="keep">Keep: ${esc(p.actions[pv.x.i].text)}</button>`:''}`;
 const old=[];for(let m=MON.length-1;m>=0;m--){const x=starAt(p,m);if(m!==month&&x&&(x.plan.trim()||x.done))old.push(`<li><span class="hm-muted">${mlab(m)} · ${esc(p.actions[x.i].text)}</span><br>${esc(x.plan)||'No plan'} ${tag(x)}</li>`);}
-$('hm-spot').innerHTML=h+(old.length?`<details class="hm-old"><summary>Other months (${old.length})</summary><ul>${old.join('')}</ul></details>`:'')+'</div>';planHint();const t=$('hm-plan');if(t)fit(t);}
+$('hm-spot').innerHTML=h+(old.length?`<details class="hm-old"><summary>Other months (${old.length})</summary><ul>${old.join('')}</ul></details>`:'')+'</div>';const t=$('hm-plan');if(t)fit(t);}
+const doneBtns=(i,x)=>`<div class="hm-segs" role="group" aria-label="Did you reach the action plan">${DONE.map(v=>`<button type="button" class="hm-seg ${v==='Reached'?'s-a':'s-b'}${x.done===v?' on':''}" data-a="done" data-p="${i}" data-v="${v}" aria-pressed="${x.done===v}">${v}</button>`).join('')}</div>`;
 const tag=x=>x.done?`<span class="hm-tag ${x.done==='Reached'?'s-a':'s-b'}">${x.done}</span>`:x.plan.trim()?'<span class="hm-tag">Open</span>':'';
 function renderEditor(){const p=S.pillars[sel];let rows='';
 for(let k=0;k<8;k++){const a=p.actions[k];rows+=`<div class="hm-row"><span class="hm-muted">${k+1}</span><textarea class="hm-in hm-txt" rows="1" id="hm-t${k}" data-f="text" data-i="${k}" placeholder="Action or routine" enterkeyhint="done" aria-label="Action ${k+1}">${esc(a.text)}</textarea><button type="button" class="hm-star" id="hm-star${k}" data-a="spot" data-i="${k}" aria-label="Spotlight action ${k+1}"></button><div class="hm-sc" id="hm-s${k}"></div></div>`;}
@@ -136,10 +136,20 @@ $('hm-ed').innerHTML=`<details class="hm-set"${phone()?'':' open'}><summary>Edit
 <div id="hm-spot"></div>
 <span class="hm-lbl">8 actions: star one per month for the spotlight. Click a score again to clear it.</span>${rows}<button type="button" class="hm-btn pri hm-next" data-a="next">Next: ${esc(S.pillars[(sel+1)%8].name.trim()||'Pillar '+((sel+1)%8+1))}</button>`;fitAll();
 renderScores();}
-function renderSum(){let filled=0;const n={'Behind':0,'On track':0,'Ahead':0},sp=[];S.pillars.forEach((p,i)=>{p.actions.forEach(a=>{if(!a.text.trim())return;filled++;const v=a.scores[mk(month)];if(v)n[v]++;});const x=starAt(p,month);if(x)sp.push([p.actions[x.i].text,p.name,x,i]);});
-const done=n['Behind']+n['On track']+n['Ahead'],hist=[];
-MON.forEach((_,m)=>{let t=0,ok=0;for(const p of S.pillars){const x=starAt(p,m);if(x&&x.plan.trim()){t++;if(x.done==='Reached')ok++;}}if(t)hist.push(`${mlab(m)}: ${ok}/${t}`);});
-$('hm-sum').innerHTML=`<div class="hm-muted">Filled ${filled}/64 · ${MON[month]} scored ${done}/${filled}</div><div class="hm-muted" style="margin-top:4px">${SCORES.map(v=>`<span class="hm-key ${SCLS[v]}" style="margin-left:0"></span>${v} ${n[v]}`).join(' &nbsp; ')}</div><div class="hm-muted" style="margin-top:8px">Spotlight ${mlab(month)}: ${sp.length?sp.length+'/8 pillars':'none yet, star one action per pillar'}</div>${sp.length?'<ul class="hm-plans">'+sp.map(r=>`<li><button type="button" data-p="${r[3]}">${esc(r[0])}</button> <span class="hm-muted">· ${esc(r[1])}</span> ${tag(r[2])}<br><span class="${r[2].plan.trim()?'':'hm-muted'}">${esc(r[2].plan.trim()||'No action plan yet')}</span></li>`).join('')+'</ul>':''}${hist.length?`<div class="hm-muted" style="margin-top:8px">Plans reached: ${hist.join(' · ')}</div>`:''}`;}
+function renderSum(){let filled=0;const n={'Behind':0,'On track':0,'Ahead':0};S.pillars.forEach(p=>p.actions.forEach(a=>{if(!a.text.trim())return;filled++;const v=a.scores[mk(month)];if(v)n[v]++;}));
+const done=n['Behind']+n['On track']+n['Ahead'];
+$('hm-sum').innerHTML=`<div class="hm-muted">Filled ${filled}/64 · ${MON[month]} scored ${done}/${filled}</div><div class="hm-muted" style="margin-top:4px">${SCORES.map(v=>`<span class="hm-key ${SCLS[v]}" style="margin-left:0"></span>${v} ${n[v]}`).join(' &nbsp; ')}</div>`;}
+/* Tracker: the starred actions of one month with plan and result, and the track record of every action that was ever starred */
+function renderTrack(){const now=[],later=[],rows=new Map();let yes=0,no=0;
+S.pillars.forEach((p,i)=>{const x=starAt(p,month);if(x)now.push([p,i,x]);else if(lastStar(p,month))later.push(i);
+MON.forEach((_,m)=>{const y=starAt(p,m);if(!y)return;const id=i+':'+y.i;if(!rows.has(id))rows.set(id,{p:p,i:i,k:y.i,m:{},yes:0,no:0});const q=rows.get(id);q.m[m]=y;if(y.done==='Reached'){q.yes++;yes++;}else if(y.done){q.no++;no++;}});});
+const pn=(p,i)=>esc(p.name.trim()||'Pillar '+(i+1));
+$('hm-trk').innerHTML=`<div class="hm-th"><h2>Action plans</h2><select class="hm-sel" id="hm-tmonth" aria-label="Month of the action plans">${MON.map((_,m)=>`<option value="${m}"${m===month?' selected':''}>${mlab(m)}</option>`).join('')}</select></div>
+${now.length?'<ul class="hm-tp">'+now.map(([p,i,x])=>`<li><button type="button" class="hm-lnk" data-a="open" data-p="${i}">${esc(p.actions[x.i].text)}</button> <span class="hm-muted">· ${pn(p,i)}</span>
+<textarea class="hm-in hm-txt" rows="1" data-plan="${i}" maxlength="${PLANMAX}" aria-label="Action plan for ${esc(p.actions[x.i].text)}" placeholder="Action plan for ${mlab(month)}, ideally quantifiable">${esc(x.plan)}</textarea>${doneBtns(i,x)}</li>`).join('')+'</ul>':`<p class="hm-muted">No starred actions for ${mlab(month)} yet. Star one action per pillar to focus on it this month.</p>`}
+${later.length?`<button type="button" class="hm-btn" data-a="keepall">Keep the earlier star of ${later.length===1?'1 more pillar':later.length+' more pillars'}</button>`:''}
+${rows.size?`<h3>Track record <span class="hm-muted">${yes+no?`${yes} reached, ${no} not reached`:'no results yet'}</span></h3><ul class="hm-tr">${[...rows.values()].map(q=>`<li><div><b>${esc(q.p.actions[q.k].text)}</b> <span class="hm-muted">· ${pn(q.p,q.i)}${q.yes+q.no?` · ${q.yes} of ${q.yes+q.no} reached`:''}</span></div><div class="hm-ts">${MON.map((n,m)=>{const y=q.m[m];if(!y)return `<i aria-hidden="true">${m?n[0]:'D'}</i>`;const t=`${mlab(m)}: ${y.done||'no result yet'}${y.plan.trim()?'. '+y.plan:''}`;return `<button type="button" class="${y.done==='Reached'?'yes':y.done?'no':'open'}${m===month?' cur':''}" data-a="tmonth" data-m="${m}" title="${esc(t)}" aria-label="${esc(t)}">${y.done==='Reached'?'\u2713':y.done?'\u2717':'\u2605'}</button>`;}).join('')}</div></li>`).join('')}</ul><p class="hm-muted">\u2713 reached, \u2717 not reached, \u2605 starred, no result yet. Click one to see the plan of that month.</p>`:''}`;
+for(const t of $('hm-trk').querySelectorAll('.hm-txt'))fit(t);}
 let logShow=40;
 function renderLog(){const L=S.log;$('hm-logn').textContent=L.length?'('+L.length+')':'';const box=$('hm-logb');if(!$('hm-log').open){box.innerHTML='';return;}
 if(!L.length){box.innerHTML='<p class="hm-muted">No changes yet. Every edit from now on is listed here.</p>';return;}
@@ -151,40 +161,52 @@ const dirty=()=>!!S.updatedAt&&S.updatedAt!==base;
 function persist(){clearTimeout(tmr);tmr=null;if(locked||loading)return;if(!S.updatedAt){delLS(key(acct,cid));return;}if(!setLS(key(acct,cid),{base:base,data:S})&&!store)lsBad=true;}
 let lsBad=!store;
 function touch(){let t=Date.now();if(t<=ts(S.updatedAt))t=ts(S.updatedAt)+1;S.updatedAt=new Date(t).toISOString();clearTimeout(tmr);tmr=setTimeout(persist,200);queueSave();bar();}
-function changed(){renderGrid();renderChips();renderSum();renderLog();touch();}
-function renderAll(){$('hm-theme').value=S.theme;renderGrid();renderChips();renderEditor();renderSum();renderLog();renderMenu();bar();}
+function changed(keep){renderGrid();renderChips();renderSum();if(!keep)renderTrack();renderLog();touch();}
+/* Everything that depends on the chosen month */
+function pickMonth(m){month=m;renderScores();renderSum();renderTrack();renderGrid();}
+function renderAll(){$('hm-theme').value=S.theme;renderGrid();renderChips();renderEditor();renderSum();renderTrack();renderLog();renderMenu();bar();}
 $('hm-grid').addEventListener('click',e=>{const b=e.target.closest('.hm-c');if(!b)return;if(b.dataset.k==='theme'){go('more');$('hm-theme').focus();return;}const p=+b.dataset.p;if(p!==sel){sel=p;renderEditor();renderGrid();renderChips();}if(phone()){go('score');if(b.dataset.k==='i')$('hm-t'+b.dataset.i).parentNode.scrollIntoView({block:'center'});return;}const f=b.dataset.k==='i'?$('hm-t'+b.dataset.i):$('hm-name');if(f)f.focus();});
 $('hm-ov').addEventListener('click',e=>{const b=e.target.closest('.hm-tile');if(!b)return;if(b.dataset.k){go('more');$('hm-theme').focus();return;}sel=+b.dataset.p;renderEditor();renderGrid();renderChips();go('score');});
 $('hm-nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v);});
 $('hm-ftog').addEventListener('click',e=>{const on=app.classList.toggle('full');e.currentTarget.textContent=on?'Hide full chart':'Show full chart';e.currentTarget.setAttribute('aria-expanded',on);});
-$('hm-ed').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('hm-txt')){e.preventDefault();if(phone())e.target.blur();}});
+$('hm-ed').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('hm-txt')&&e.target.id!=='hm-plan'){e.preventDefault();if(phone())e.target.blur();}});
 MQ.addEventListener('change',()=>{renderEditor();chipIn();});
 window.addEventListener('resize',fitAll);
 $('hm-chips').addEventListener('click',e=>{const b=e.target.closest('.hm-chip');if(!b)return;sel=+b.dataset.p;renderEditor();renderGrid();renderChips();});
 $('hm-theme').addEventListener('input',e=>{rec('theme','Theme',S.theme,e.target.value);S.theme=e.target.value;changed();});
 function onEd(e){const el=e.target,f=el.dataset.f;if(!f)return;const p=S.pillars[sel],P=p.name.trim()||'Pillar '+(sel+1);
-if(f==='text'||f==='plan'){if(/[\r\n]/.test(el.value))el.value=el.value.replace(/\s*[\r\n]+\s*/g,' ');fit(el);}
+if(f==='text'){if(/[\r\n]/.test(el.value))el.value=el.value.replace(/\s*[\r\n]+\s*/g,' ');fit(el);}
 if(f==='text'){const k=+el.dataset.i;rec('text:'+sel+':'+k,P+': action '+(k+1),p.actions[k].text,el.value);p.actions[k].text=el.value;renderScores();}
-else if(f==='plan'){const x=starAt(p,month);if(!x)return;rec('plan:'+sel+':'+mk(month),P+': action plan '+mlab(month)+' ('+p.actions[x.i].text+')',x.plan,el.value);x.plan=el.value;if(!x.plan.trim()&&x.done){x.done='';renderSpot();$('hm-plan').focus();}planHint();}
+else if(f==='plan'){fit(el);setPlan(sel,el.value);}
 else{rec(f+':'+sel,f==='name'?'Pillar name':P+': attention point',p[f],el.value);p[f]=el.value;}
 changed();}
 $('hm-ed').addEventListener('input',onEd);
-$('hm-ed').addEventListener('change',e=>{if(e.target.id==='hm-month'){month=+e.target.value;renderScores();renderSum();renderGrid();}});
+$('hm-ed').addEventListener('change',e=>{if(e.target.id==='hm-month'){pickMonth(+e.target.value);}});
 $('hm-ed').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const p=S.pillars[sel],P=p.name.trim()||'Pillar '+(sel+1),k=+b.dataset.i,a=p.actions[k],t=b.dataset.a;let q='';if(t!=='spot')armStar='';
 if(t==='next'){sel=(sel+1)%8;renderEditor();renderGrid();renderChips();window.scrollTo(0,0);return;}
-if(t==='month'){month=+b.dataset.m;renderScores();renderSum();renderGrid();q='.hm-m[data-m="'+month+'"]';}
+if(t==='month'){pickMonth(+b.dataset.m);q='.hm-m[data-m="'+month+'"]';}
 else if(t==='score'){const v=b.dataset.v,o=a.scores[mk(month)]||'';rec('score:'+sel+':'+k+':'+mk(month),P+': '+a.text+', score '+mlab(month),o,o===v?'':v);if(o===v)delete a.scores[mk(month)];else a.scores[mk(month)]=v;renderScores();changed();q='.hm-seg[data-v="'+v+'"]';}
 else if(t==='spot'){const x=starAt(p,month),id=sel+':'+month+':'+k;
 if(x&&x.plan.trim()&&armStar!==id){armStar=id;const w=document.createElement('p');w.className='hm-warn';w.textContent='Click the star again to '+(x.i===k?'remove':'move')+' the spotlight. This also removes the action plan of '+mlab(month)+'.';for(const o of document.querySelectorAll('.hm-sc .hm-warn'))o.remove();$('hm-s'+k).append(w);return;}
 armStar='';setStar(p,P,x&&x.i===k?null:k);$('hm-star'+k).focus();}
 else if(t==='keep'){const v=lastStar(p,month);if(v){setStar(p,P,v.x.i);const f=$('hm-plan');if(f&&!phone())f.focus();}}
-else if(t==='done'){const x=starAt(p,month),v=b.dataset.v;if(!x)return;const n=x.done===v?'':v;rec('done:'+sel+':'+mk(month),P+': result '+mlab(month)+' ('+p.actions[x.i].text+')',x.done,n);x.done=n;renderSpot();changed();const f=document.querySelector('[data-a="done"][data-v="'+v+'"]');if(f)f.focus();}
+else if(t==='done'){setDone(sel,b.dataset.v);const f=$('hm-spot').querySelector('[data-a="done"][data-v="'+b.dataset.v+'"]');if(f)f.focus();}
 if(q){const f=$('hm-s'+k).querySelector(q);if(f)f.focus();}});
 let armStar='';
 function setStar(p,P,k){const M=mk(month),x=starAt(p,month);if(x&&x.plan.trim())rec('plan:'+sel+':'+M,P+': action plan '+mlab(month)+' ('+p.actions[x.i].text+')',x.plan,'');
 rec('star:'+sel+':'+M,P+': spotlight '+mlab(month),x?p.actions[x.i].text:'',k===null?'':p.actions[k].text);
 if(k===null)delete p.stars[M];else p.stars[M]={i:k,plan:'',done:''};renderScores();changed();}
-$('hm-sum').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;sel=+b.dataset.p;renderEditor();renderGrid();renderChips();go('score');});
+const pname=i=>S.pillars[i].name.trim()||'Pillar '+(i+1);
+function setPlan(i,v){const p=S.pillars[i],x=starAt(p,month);if(!x)return;rec('plan:'+i+':'+mk(month),pname(i)+': action plan '+mlab(month)+' ('+p.actions[x.i].text+')',x.plan,v);x.plan=v;}
+function setDone(i,v){const p=S.pillars[i],x=starAt(p,month);if(!x)return;const n=x.done===v?'':v;rec('done:'+i+':'+mk(month),pname(i)+': result '+mlab(month)+' ('+p.actions[x.i].text+')',x.done,n);x.done=n;renderScores();changed();}
+const trk=$('hm-trk');
+trk.addEventListener('input',e=>{const t=e.target;if(t.dataset.plan===undefined)return;fit(t);const i=+t.dataset.plan;setPlan(i,t.value);if(i===sel)renderSpot();changed(true);});
+trk.addEventListener('change',e=>{if(e.target.id==='hm-tmonth'){pickMonth(+e.target.value);$('hm-tmonth').focus();}});
+trk.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.p;
+if(a==='open'){sel=i;renderEditor();renderGrid();renderChips();go('score');}
+else if(a==='done'){setDone(i,b.dataset.v);const f=trk.querySelector('[data-a="done"][data-p="'+i+'"][data-v="'+b.dataset.v+'"]');if(f)f.focus();}
+else if(a==='tmonth'){pickMonth(+b.dataset.m);const s=$('hm-tmonth');s.focus({preventScroll:true});if(phone())window.scrollTo(0,0);else trk.scrollIntoView({block:'nearest'});}
+else if(a==='keepall'){S.pillars.forEach((p,j)=>{const l=lastStar(p,month);if(starAt(p,month)||!l)return;p.stars[mk(month)]={i:l.x.i,plan:'',done:''};rec('star:'+j+':'+mk(month),pname(j)+': spotlight '+mlab(month),'',p.actions[l.x.i].text);});renderScores();changed();}});
 $('hm-log').addEventListener('toggle',()=>{logShow=40;renderLog();});
 $('hm-logb').addEventListener('click',e=>{if(e.target.id==='hm-logm'){logShow+=200;renderLog();}});
 const io=$('hm-io');

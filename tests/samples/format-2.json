@@ -1,0 +1,391 @@
+{
+ "version": 2,
+ "updatedAt": "2026-12-20T10:00:00.000Z",
+ "theme": "Balance",
+ "pillars": [
+  {
+   "name": "Garden",
+   "attentionPoint": "About Garden",
+   "now": 4,
+   "end2027": 7,
+   "actions": [
+    {
+     "text": "Garden goal 1",
+     "type": "Routine",
+     "when": "3x/week"
+    },
+    {
+     "text": "Garden goal 2",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Garden goal 3",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Garden goal 4",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Garden goal 5",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Garden goal 6",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Garden goal 7",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Garden goal 8",
+     "type": "",
+     "when": ""
+    }
+   ]
+  },
+  {
+   "name": "Music",
+   "attentionPoint": "About Music",
+   "now": 4,
+   "end2027": 7,
+   "actions": [
+    {
+     "text": "Music goal 1",
+     "type": "Routine",
+     "when": "3x/week"
+    },
+    {
+     "text": "Music goal 2",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Music goal 3",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Music goal 4",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Music goal 5",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Music goal 6",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Music goal 7",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Music goal 8",
+     "type": "",
+     "when": ""
+    }
+   ]
+  },
+  {
+   "name": "Kitchen",
+   "attentionPoint": "About Kitchen",
+   "now": 4,
+   "end2027": 7,
+   "actions": [
+    {
+     "text": "Kitchen goal 1",
+     "type": "Routine",
+     "when": "3x/week"
+    },
+    {
+     "text": "Kitchen goal 2",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Kitchen goal 3",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Kitchen goal 4",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Kitchen goal 5",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Kitchen goal 6",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Kitchen goal 7",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Kitchen goal 8",
+     "type": "",
+     "when": ""
+    }
+   ]
+  },
+  {
+   "name": "Reading",
+   "attentionPoint": "About Reading",
+   "now": 4,
+   "end2027": 7,
+   "actions": [
+    {
+     "text": "Reading goal 1",
+     "type": "Routine",
+     "when": "3x/week"
+    },
+    {
+     "text": "Reading goal 2",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Reading goal 3",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Reading goal 4",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Reading goal 5",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Reading goal 6",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Reading goal 7",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Reading goal 8",
+     "type": "",
+     "when": ""
+    }
+   ]
+  },
+  {
+   "name": "Travel",
+   "attentionPoint": "About Travel",
+   "now": 4,
+   "end2027": 7,
+   "actions": [
+    {
+     "text": "",
+     "type": "Routine",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    }
+   ]
+  },
+  {
+   "name": "Workshop",
+   "attentionPoint": "About Workshop",
+   "now": 4,
+   "end2027": 7,
+   "actions": [
+    {
+     "text": "Workshop goal 1",
+     "type": "Routine",
+     "when": "3x/week"
+    },
+    {
+     "text": "Workshop goal 2",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Workshop goal 3",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Workshop goal 4",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "",
+     "type": "",
+     "when": ""
+    }
+   ]
+  },
+  {
+   "name": "Languages",
+   "attentionPoint": "About Languages",
+   "now": 4,
+   "end2027": 7,
+   "actions": [
+    {
+     "text": "Languages goal 1",
+     "type": "Routine",
+     "when": "3x/week"
+    },
+    {
+     "text": "Languages goal 2",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Languages goal 3",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Languages goal 4",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Languages goal 5",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Languages goal 6",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Languages goal 7",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Languages goal 8",
+     "type": "",
+     "when": ""
+    }
+   ]
+  },
+  {
+   "name": "Sleep",
+   "attentionPoint": "About Sleep",
+   "now": 4,
+   "end2027": 7,
+   "actions": [
+    {
+     "text": "Sleep goal 1",
+     "type": "Routine",
+     "when": "3x/week"
+    },
+    {
+     "text": "Sleep goal 2",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Sleep goal 3",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Sleep goal 4",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Sleep goal 5",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Sleep goal 6",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Sleep goal 7",
+     "type": "",
+     "when": ""
+    },
+    {
+     "text": "Sleep goal 8",
+     "type": "",
+     "when": ""
+    }
+   ]
+  }
+ ]
+}

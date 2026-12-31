@@ -1,0 +1,438 @@
+{
+ "version": 4,
+ "updatedAt": "2027-01-05T10:00:00.000Z",
+ "title": "Sample chart",
+ "theme": "Balance",
+ "pillars": [
+  {
+   "name": "Garden",
+   "attentionPoint": "About Garden",
+   "stars": {
+    "2026-12": {
+     "i": 1,
+     "plan": "Three evenings",
+     "done": "Reached"
+    },
+    "2027-01": {
+     "i": 1,
+     "plan": "Do it more often",
+     "done": "Not reached"
+    },
+    "2027-02": {
+     "i": 2,
+     "plan": "",
+     "done": ""
+    }
+   },
+   "actions": [
+    {
+     "text": "Garden goal 1",
+     "scores": {
+      "2026-12": "Behind",
+      "2027-01": "On track"
+     }
+    },
+    {
+     "text": "Garden goal 2",
+     "scores": {
+      "2026-12": "Ahead"
+     }
+    },
+    {
+     "text": "Garden goal 3",
+     "scores": {
+      "2027-02": "On track"
+     }
+    },
+    {
+     "text": "Garden goal 4",
+     "scores": {}
+    },
+    {
+     "text": "Garden goal 5",
+     "scores": {
+      "2026-12": "On track"
+     }
+    },
+    {
+     "text": "Garden goal 6",
+     "scores": {}
+    },
+    {
+     "text": "Garden goal 7",
+     "scores": {}
+    },
+    {
+     "text": "Garden goal 8",
+     "scores": {}
+    }
+   ]
+  },
+  {
+   "name": "Music",
+   "attentionPoint": "About Music",
+   "stars": {
+    "2026-12": {
+     "i": 1,
+     "plan": "Three evenings",
+     "done": "Reached"
+    },
+    "2027-01": {
+     "i": 1,
+     "plan": "Do it more often",
+     "done": "Not reached"
+    },
+    "2027-02": {
+     "i": 2,
+     "plan": "",
+     "done": ""
+    }
+   },
+   "actions": [
+    {
+     "text": "Music goal 1",
+     "scores": {
+      "2026-12": "Behind",
+      "2027-01": "On track"
+     }
+    },
+    {
+     "text": "Music goal 2",
+     "scores": {
+      "2026-12": "Ahead"
+     }
+    },
+    {
+     "text": "Music goal 3",
+     "scores": {
+      "2027-02": "On track"
+     }
+    },
+    {
+     "text": "Music goal 4",
+     "scores": {}
+    },
+    {
+     "text": "Music goal 5",
+     "scores": {
+      "2026-12": "On track"
+     }
+    },
+    {
+     "text": "Music goal 6",
+     "scores": {}
+    },
+    {
+     "text": "Music goal 7",
+     "scores": {}
+    },
+    {
+     "text": "Music goal 8",
+     "scores": {}
+    }
+   ]
+  },
+  {
+   "name": "Kitchen",
+   "attentionPoint": "About Kitchen",
+   "stars": {
+    "2026-12": {
+     "i": 1,
+     "plan": "Three evenings",
+     "done": "Reached"
+    },
+    "2027-01": {
+     "i": 1,
+     "plan": "Do it more often",
+     "done": "Not reached"
+    },
+    "2027-02": {
+     "i": 2,
+     "plan": "",
+     "done": ""
+    }
+   },
+   "actions": [
+    {
+     "text": "Kitchen goal 1",
+     "scores": {
+      "2026-12": "Behind",
+      "2027-01": "On track"
+     }
+    },
+    {
+     "text": "Kitchen goal 2",
+     "scores": {
+      "2026-12": "Ahead"
+     }
+    },
+    {
+     "text": "Kitchen goal 3",
+     "scores": {
+      "2027-02": "On track"
+     }
+    },
+    {
+     "text": "Kitchen goal 4",
+     "scores": {}
+    },
+    {
+     "text": "Kitchen goal 5",
+     "scores": {
+      "2026-12": "On track"
+     }
+    },
+    {
+     "text": "Kitchen goal 6",
+     "scores": {}
+    },
+    {
+     "text": "Kitchen goal 7",
+     "scores": {}
+    },
+    {
+     "text": "Kitchen goal 8",
+     "scores": {}
+    }
+   ]
+  },
+  {
+   "name": "Reading",
+   "attentionPoint": "About Reading",
+   "stars": {},
+   "actions": [
+    {
+     "text": "Reading goal 1",
+     "scores": {
+      "2026-12": "Behind",
+      "2027-01": "On track"
+     }
+    },
+    {
+     "text": "Reading goal 2",
+     "scores": {
+      "2026-12": "Ahead"
+     }
+    },
+    {
+     "text": "Reading goal 3",
+     "scores": {
+      "2027-02": "On track"
+     }
+    },
+    {
+     "text": "Reading goal 4",
+     "scores": {}
+    },
+    {
+     "text": "Reading goal 5",
+     "scores": {
+      "2026-12": "On track"
+     }
+    },
+    {
+     "text": "Reading goal 6",
+     "scores": {}
+    },
+    {
+     "text": "Reading goal 7",
+     "scores": {}
+    },
+    {
+     "text": "Reading goal 8",
+     "scores": {}
+    }
+   ]
+  },
+  {
+   "name": "Travel",
+   "attentionPoint": "About Travel",
+   "stars": {},
+   "actions": [
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    }
+   ]
+  },
+  {
+   "name": "Workshop",
+   "attentionPoint": "About Workshop",
+   "stars": {},
+   "actions": [
+    {
+     "text": "Workshop goal 1",
+     "scores": {
+      "2026-12": "Behind",
+      "2027-01": "On track"
+     }
+    },
+    {
+     "text": "Workshop goal 2",
+     "scores": {
+      "2026-12": "Ahead"
+     }
+    },
+    {
+     "text": "Workshop goal 3",
+     "scores": {
+      "2027-02": "On track"
+     }
+    },
+    {
+     "text": "Workshop goal 4",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    },
+    {
+     "text": "",
+     "scores": {}
+    }
+   ]
+  },
+  {
+   "name": "Languages",
+   "attentionPoint": "About Languages",
+   "stars": {},
+   "actions": [
+    {
+     "text": "Languages goal 1",
+     "scores": {
+      "2026-12": "Behind",
+      "2027-01": "On track"
+     }
+    },
+    {
+     "text": "Languages goal 2",
+     "scores": {
+      "2026-12": "Ahead"
+     }
+    },
+    {
+     "text": "Languages goal 3",
+     "scores": {
+      "2027-02": "On track"
+     }
+    },
+    {
+     "text": "Languages goal 4",
+     "scores": {}
+    },
+    {
+     "text": "Languages goal 5",
+     "scores": {
+      "2026-12": "On track"
+     }
+    },
+    {
+     "text": "Languages goal 6",
+     "scores": {}
+    },
+    {
+     "text": "Languages goal 7",
+     "scores": {}
+    },
+    {
+     "text": "Languages goal 8",
+     "scores": {}
+    }
+   ]
+  },
+  {
+   "name": "Sleep",
+   "attentionPoint": "About Sleep",
+   "stars": {},
+   "actions": [
+    {
+     "text": "Sleep goal 1",
+     "scores": {
+      "2026-12": "Behind",
+      "2027-01": "On track"
+     }
+    },
+    {
+     "text": "Sleep goal 2",
+     "scores": {
+      "2026-12": "Ahead"
+     }
+    },
+    {
+     "text": "Sleep goal 3",
+     "scores": {
+      "2027-02": "On track"
+     }
+    },
+    {
+     "text": "Sleep goal 4",
+     "scores": {}
+    },
+    {
+     "text": "Sleep goal 5",
+     "scores": {
+      "2026-12": "On track"
+     }
+    },
+    {
+     "text": "Sleep goal 6",
+     "scores": {}
+    },
+    {
+     "text": "Sleep goal 7",
+     "scores": {}
+    },
+    {
+     "text": "Sleep goal 8",
+     "scores": {}
+    }
+   ]
+  }
+ ],
+ "log": [
+  {
+   "t": "2027-01-05T09:00:00.000Z",
+   "k": "theme",
+   "w": "Theme",
+   "a": "Calm",
+   "b": "Balance"
+  }
+ ]
+}

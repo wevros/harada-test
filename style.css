@@ -62,10 +62,10 @@ body{margin:0;padding:24px;background:#f7f7f5}#hm-app{max-width:1240px;margin:0 
 @media (max-width:700px){
 body{padding:10px 10px calc(76px + env(safe-area-inset-bottom))!important}
 #hd{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 12px}
-#hd h1{font-size:16px;min-width:0;overflow:hidden}#hd-menu{min-height:36px}#hd-pan{grid-column:1/-1}.hd-ch,.hd-form .hm-btn,.hd-foot .hm-btn{min-height:44px}.hd-ch{font-size:14px}#hm-log summary{min-height:28px}.hm-keep{min-height:44px;width:100%}.hm-spb .hm-segs{width:100%}.hm-old summary{min-height:36px}.hm-plans button{min-height:32px}#hd-text{grid-column:1/-1;grid-row:2;font-size:12.5px}#hd-btns{justify-content:flex-end}
+#hd h1{font-size:16px;min-width:0;overflow:hidden}#hd-menu{min-height:36px}#hd-pan{grid-column:1/-1}.hd-ch,.hd-form .hm-btn,.hd-foot .hm-btn{min-height:44px}.hd-ch{font-size:14px}#hm-log summary{min-height:28px}.hm-keep{min-height:44px;width:100%}.hm-spb .hm-segs{width:100%}.hm-old summary{min-height:36px}#hd-text{grid-column:1/-1;grid-row:2;font-size:12.5px}#hd-btns{justify-content:flex-end}
 #hd.warn #hd-btns,#hd.bad #hd-btns{grid-column:1/-1;grid-row:3;justify-content:stretch}#hd.warn #hd-btns .hm-btn,#hd.bad #hd-btns .hm-btn{flex:1 1 auto;min-height:44px}
 .hm-wrap{padding:0;gap:0}
-#hm-app[data-v=chart] .hm-side,#hm-app[data-v=score] .hm-main,#hm-app[data-v=more] .hm-main,#hm-app[data-v=score] #hm-thc,#hm-app[data-v=score] #hm-sum,#hm-app[data-v=score] #hm-dat,#hm-app[data-v=score] #hm-log,#hm-app[data-v=more] #hm-edc{display:none}
+#hm-app[data-v=chart] .hm-side,#hm-app[data-v=chart] #hm-trk,#hm-app[data-v=plans] .hm-side,#hm-app[data-v=plans] .hm-main>:not(#hm-trk),#hm-app[data-v=score] .hm-main,#hm-app[data-v=more] .hm-main,#hm-app[data-v=score] #hm-thc,#hm-app[data-v=score] #hm-sum,#hm-app[data-v=score] #hm-dat,#hm-app[data-v=score] #hm-log,#hm-app[data-v=more] #hm-edc{display:none}
 #hm-edc{margin-top:0!important}
 #hm-ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
 .hm-tile{appearance:none;font:inherit;color:#3C3489;min-width:0;padding:4px;border:0.5px solid rgba(0,0,0,.14);border-radius:10px;background:#fff;display:flex;flex-direction:column;gap:5px;cursor:pointer}
@@ -91,7 +91,7 @@ body{padding:10px 10px calc(76px + env(safe-area-inset-bottom))!important}
 .hm-next{display:block;width:100%;min-height:48px;margin-top:16px;font-size:15px}
 #hm-dat .hm-btn{flex:1 1 45%;min-height:44px;font-size:14px;text-align:center}
 #hm-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:0.5px solid rgba(0,0,0,.18);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:6px}
-#hm-nav button{flex:1;min-height:48px;font:inherit;font-size:15px;border:0;border-radius:10px;background:none;color:#6b6b6b}
+#hm-nav button{flex:1;min-width:0;min-height:48px;font:inherit;font-size:15px;border:0;border-radius:10px;background:none;color:#6b6b6b}
 #hm-nav button[aria-current=page]{background:#EEEDFE;color:#3C3489;font-weight:600}
 }
 .hm-btn:focus-visible,.hm-seg:focus-visible,.hm-tile:focus-visible,#hm-nav button:focus-visible{outline:2px solid #3C3489;outline-offset:1px}
@@ -114,9 +114,17 @@ body{padding:10px 10px calc(76px + env(safe-area-inset-bottom))!important}
 .hm-warn{font-size:12px;color:#854F0B;margin:4px 0 0;flex-basis:100%}
 .hm-old{margin-top:12px;font-size:13px}.hm-old summary,#hm-log summary{cursor:pointer}.hm-old ul{margin:6px 0 0;padding-left:18px}.hm-old li{margin-bottom:6px;overflow-wrap:anywhere}
 .hm-tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;border:0.5px solid rgba(0,0,0,.2);white-space:nowrap}.hm-tag.s-a{background:#BCE2B1;color:#143D10}.hm-tag.s-b{background:#FAD7D4;color:#5E1410}
-.hm-plans{margin:4px 0 0;padding-left:18px;font-size:13px}.hm-plans li{margin-bottom:6px;overflow-wrap:anywhere}.hm-plans button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:2px}
+.hm-m.star{box-shadow:inset 0 -3px #6F6F6B}.hm-m.star.yes{box-shadow:inset 0 -3px #5FA653}.hm-m.star.no{box-shadow:inset 0 -3px #D9776E}
+#hm-trk{margin-top:16px}.hm-th{display:flex;align-items:center;justify-content:space-between;gap:10px}.hm-th h2{font-size:15px;font-weight:600;margin:0}#hm-tmonth{width:auto;min-width:120px}
+#hm-trk h3{font-size:14px;font-weight:600;margin:20px 0 4px}#hm-trk h3 span{font-weight:400}#hm-trk ul{list-style:none;margin:0;padding:0}#hm-trk>.hm-btn{margin-top:12px}
+.hm-tp li{padding:12px 0;border-top:0.5px solid rgba(0,0,0,.1);overflow-wrap:anywhere}.hm-tp li:first-child{border-top:0}.hm-tp .hm-txt{margin:6px 0}
+.hm-lnk{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:2px}
+.hm-tr li{padding:8px 0;border-top:0.5px solid rgba(0,0,0,.08);font-size:13px;overflow-wrap:anywhere}
+.hm-ts{display:flex;gap:3px;margin-top:4px;max-width:420px}.hm-ts>*{flex:1 1 0;min-width:0;height:26px;display:flex;align-items:center;justify-content:center;border-radius:4px;font:inherit;font-size:11px;font-style:normal;padding:0;border:1px solid transparent}
+.hm-ts i{color:#a3a3a0;background:#f7f7f5}.hm-ts button{cursor:pointer;font-size:14px;font-weight:700;background:#fff;color:#4c4c4c;border-color:#6F6F6B}.hm-ts .yes{background:#BCE2B1;color:#143D10;border-color:#5FA653}.hm-ts .no{background:#FAD7D4;color:#5E1410;border-color:#D9776E}.hm-ts .cur{outline:2px solid #3C3489;outline-offset:1px}
 #hm-log summary{font-size:14px;font-weight:600}#hm-logb h3{font-size:12px;font-weight:600;color:#6b6b6b;margin:14px 0 4px}#hm-logb ul{list-style:none;margin:0;padding:0;font-size:13px}#hm-logb li{padding:6px 0;border-top:0.5px solid rgba(0,0,0,.08);overflow-wrap:anywhere}
 .hm-ch{color:#3a3a3a}.hm-ch .was{color:#8a4a44;text-decoration:line-through;text-decoration-color:rgba(138,74,68,.5)}
 #hm-ptitle{display:none}
 #hd-menu:focus-visible,.hd-ch:focus-visible,summary:focus-visible{outline:2px solid #3C3489;outline-offset:1px}
-@media print{#hm-ptitle{display:block;font-size:16px;margin:0 0 8px;color:#3C3489}}
+@media print{#hm-trk{display:none}#hm-ptitle{display:block;font-size:16px;margin:0 0 8px;color:#3C3489}}
+@media (max-width:700px){#hm-trk{margin-top:0}#hm-tmonth{min-height:44px}.hm-tp .hm-segs{width:100%}.hm-ts{max-width:none}.hm-ts>*{height:34px}.hm-lnk{min-height:30px}#hm-trk>.hm-btn{width:100%;min-height:44px}}
