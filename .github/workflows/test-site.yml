@@ -1,0 +1,68 @@
+# Runs by itself after every change in this repository:
+# all checks first, and only if every check passes, the test site is updated.
+name: Check and update the TEST site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-site
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Automated checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Get the new version
+        uses: actions/checkout@v7
+        with:
+          path: new
+      - name: Get the version that is live now
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/harada-2027
+          path: live
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install the test browser
+        run: |
+          pip install --quiet -r new/tests/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Run all checks
+        run: python new/tests/run_tests.py --new new --live live --report report
+      - name: Keep the report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-and-screenshots
+          path: report
+          retention-days: 30
+      - name: Collect the website files
+        run: |
+          mkdir site
+          cp new/{index.html,app.js,style.css,icon.png,config.js,privacy.html} site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publish:
+    name: Update the test site
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
