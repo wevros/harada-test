@@ -8,8 +8,8 @@ Every change follows the same five steps. Never skip step 4.
 
 | What | Link |
 |---|---|
-| Test site | https://wevros.github.io/harada-2027-test/ |
-| Live site | https://wevros.github.io/harada-2027/ |
+| Test site | [Dutch](https://wevros.github.io/harada-2027-test/nl) and [English](https://wevros.github.io/harada-2027-test/en) |
+| Live site | [Dutch](https://wevros.github.io/harada-2027/nl) and [English](https://wevros.github.io/harada-2027/en) |
 | Upload to test | https://github.com/wevros/harada-2027-test/upload/main |
 | Automated checks | https://github.com/wevros/harada-2027-test/actions |
 | Publish button | https://github.com/wevros/harada-2027/actions/workflows/publish-live.yml |
@@ -22,7 +22,7 @@ Start a chat with Claude and paste this. Fill in the last line.
 
 > The code of my Harada chart is public: https://github.com/wevros/harada-2027-test. Read HOW-TO-UPDATE.md, README.md and the code there first, because that is the current version.
 >
-> Rules: keep all existing charts working. Do not ask Google for more access than `drive.file`. Add an automated check for every new feature or fixed bug. Run all checks before you give me anything. Give me one zip with only the changed files, and tell me if a file in `.github/workflows` changed. Show me a proposal first if the change is visual.
+> Rules: keep all existing charts working. Do not ask Google for more access than `drive.file`. Every text must be in English and Dutch (lang-nl.js). Add an automated check for every new feature or fixed bug. Run all checks before you give me anything. Give me one zip with only the changed files, and tell me if a file in `.github/workflows` changed. Show me a proposal first if the change is visual.
 >
 > What I want: ...
 
@@ -53,6 +53,7 @@ Open the test site and press **Ctrl+F5**. You should see the orange **TEST** lab
 - [ ] Change an action, a score and an action plan. The bar says "Saved in Google Drive".
 - [ ] Reload. Everything is still there.
 - [ ] Switch to another chart and back.
+- [ ] Click NL and EN. The new texts are right in both languages.
 
 The automated checks cannot do a real Google sign-in. That is why this step matters.
 
@@ -66,6 +67,16 @@ Not happy? Go back to step 1. The live site has not changed.
 4. Open the live site, press **Ctrl+F5** and check that your own chart is there.
 
 Avoid the first days of a month: that is when people fill in their scores.
+
+---
+
+## Change a Dutch text yourself
+
+1. Open https://github.com/wevros/harada-2027-test/edit/main/lang-nl.js
+2. Change only the text on the **right** of the colon. Keep the quotes, the comma and parts such as `{0}`.
+3. Click **Commit changes** and continue with step 3 above.
+
+You may still see the old text for up to 10 minutes. The standard pillar names are in `config.js`.
 
 ---
 

@@ -21,5 +21,17 @@ window.HARADA_CONFIG = {
     "Work",
     "Learn",
     "Adventure & Experience"
+  ],
+
+  // The same names for the Dutch version, in the same order.
+  PILLARS_NL: [
+    "Gezondheid",
+    "Fysieke conditie",
+    "Gezin",
+    "Vrienden & Familie",
+    "Thuis",
+    "Werk",
+    "Leren",
+    "Avontuur & Ervaring"
   ]
 };

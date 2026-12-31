@@ -5,6 +5,9 @@ A one-page planning tool: 8 pillars, 8 actions each, scored every month. Each pe
 | File | What it is |
 |---|---|
 | `index.html`, `app.js`, `style.css`, `icon.png` | The app |
+| `nl/`, `en/` | The Dutch and English address. Same app, other language |
+| `lang-nl.js` | All Dutch texts |
+| `site-files.txt` | The files that go online. Add new pages here |
 | `tests/` | Automated checks (only in the test repository) |
 | `.github/workflows/` | The pipeline |
 | `config.js` | Your Google client ID, the address of the connection log and the starting pillar names. The only file to edit |
@@ -66,6 +69,13 @@ Good to know:
 - The address is visible in the public code, so someone could send fake rows. The script rejects anything that is not an email address and a number, and stops at 500 rows.
 - If you change the script later, use **Deploy > Manage deployments**, edit the existing one and pick a new version. The address then stays the same.
 - To stop logging, empty `LOG_URL` and remove the paragraph about the log from `privacy.html`.
+
+## Languages
+
+- Direct addresses: `/nl` and `/en`. The plain address uses the language chosen last, or else the language of the browser.
+- English texts are in `app.js` as `T('text')`, the Dutch version of each is in `lang-nl.js`. The checks fail if a text is missing.
+- Charts are stored without language: scores and results keep an English code, and the change log is stored in English and translated on screen. One chart can be used in both languages.
+- Standard pillar names (`PILLARS` and `PILLARS_NL` in `config.js`) and "My chart" are shown in the chosen language until someone changes them. Text that users type is never translated.
 
 ## How it stores charts
 

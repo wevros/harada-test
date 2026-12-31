@@ -1,0 +1,142 @@
+// All Dutch texts of the tool. Left: the English text in app.js (do not change). Right: the Dutch text (change freely).
+// Keep {0}, {1} and {2}: the page fills them in. Do not use double quotes inside a text.
+window.HARADA_NL = {
+
+  // Months
+  "Start": "Start", "Jan": "jan", "Feb": "feb", "Mar": "mrt", "Apr": "apr", "May": "mei", "Jun": "jun",
+  "Jul": "jul", "Aug": "aug", "Sep": "sep", "Oct": "okt", "Nov": "nov", "Dec": "dec",
+
+  // Scores and results
+  "Behind": "Achterop", "On track": "Op schema", "Ahead": "Voorop",
+  "Reached": "Gehaald", "Not reached": "Niet gehaald", "Open": "Open",
+  "not scored": "geen score", "not scored yet": "nog geen score", "no result yet": "nog geen resultaat", "no results yet": "nog geen resultaten",
+  "starred": "met ster", "plan": "plan",
+
+  // Chart
+  "2027 Harada chart": "Harada-chart 2027",
+  "Open the Harada chart in its own tab": "Open de Harada-chart in een eigen tabblad",
+  "Interactive Harada chart for 2027: a center theme, 8 pillars and 8 actions per pillar": "Interactieve Harada-chart voor 2027: een centraal thema, 8 pijlers en 8 acties per pijler",
+  "Language": "Taal", "Views": "Weergaven",
+  "Chart": "Chart", "Score": "Score", "Plans": "Plannen", "More": "Meer",
+  "Show full chart": "Toon volledige chart", "Hide full chart": "Verberg volledige chart",
+  "Latest monthly score:": "Laatste maandscore:",
+  "Spotlight": "Focus",
+  "(border follows the score). Click any cell to edit or score it.": "(de rand volgt de score). Klik op een vakje om het aan te passen of te scoren.",
+  "Theme": "Thema", "Pillar": "Pijler", "Pillar {0}": "Pijler {0}", "Pillars": "Pijlers",
+  "Theme for 2027 (center)": "Thema voor 2027 (midden)",
+  "One word or phrase that breaks ties": "Eén woord of zin die de doorslag geeft bij twijfel",
+  "Add an action": "Voeg een actie toe",
+
+  // Pillar, scores and stars
+  "Edit pillar name and attention point": "Naam en aandachtspunt van de pijler aanpassen",
+  "Pillar name": "Naam van de pijler",
+  "Attention point (qualitative is fine)": "Aandachtspunt (mag kwalitatief zijn)",
+  "What would be different by Dec 2027 if this went well?": "Wat zou er tegen dec 2027 anders zijn als dit goed gaat?",
+  "Month you are scoring": "Maand die je scoort",
+  "8 actions: star one per month for the spotlight. Click a score again to clear it.": "8 acties: geef er per maand één een ster voor de focus. Klik nog eens op een score om ze te wissen.",
+  "Action or routine": "Actie of routine", "Action {0}": "Actie {0}",
+  "{0} score for action {1}": "Score {0} voor actie {1}",
+  "Spotlight action {0}": "Actie {0} in focus zetten",
+  "Put in the spotlight for {0} (one per pillar)": "In focus zetten voor {0} (één per pijler)",
+  "Remove from the spotlight of {0}": "Uit de focus van {0} halen",
+  "Click the star again to remove the spotlight. This also removes the action plan of {0}.": "Klik nog eens op de ster om de focus weg te halen. Het actieplan van {0} verdwijnt dan ook.",
+  "Click the star again to move the spotlight. This also removes the action plan of {0}.": "Klik nog eens op de ster om de focus te verplaatsen. Het actieplan van {0} verdwijnt dan ook.",
+  "Next: {0}": "Volgende: {0}",
+  "Filled {0}/64 · {1} scored {2}/{0}": "Ingevuld {0}/64 · {1} gescoord {2}/{0}",
+
+  // Action plans
+  "Spotlight for {0}": "Focus voor {0}",
+  "No spotlight for {0} yet. Star one action below, or keep the one from {1}:": "Nog geen focus voor {0}. Geef hieronder een actie een ster, of behoud die van {1}:",
+  "No spotlight for {0} yet. Star one action below.": "Nog geen focus voor {0}. Geef hieronder een actie een ster.",
+  "Keep: {0}": "Behouden: {0}",
+  "Action plans": "Actieplannen", "Action plan for {0}": "Actieplan voor {0}",
+  "Action plan for {0}, ideally quantifiable": "Actieplan voor {0}, liefst meetbaar",
+  "Month of the action plans": "Maand van de actieplannen",
+  "What will you do this month?": "Wat ga je deze maand doen?",
+  "Tip: make it quantifiable (how much, how often, by when), so it is easy to tell whether you reached it.": "Tip: maak het meetbaar (hoeveel, hoe vaak, tegen wanneer), dan zie je makkelijk of je het gehaald hebt.",
+  "Did you reach it?": "Heb je het gehaald?", "Did you reach the action plan?": "Heb je het actieplan gehaald?",
+  "No plan": "Geen plan", "Other months ({0})": "Andere maanden ({0})",
+  "No starred actions for {0} yet. Star one action per pillar to focus on it this month.": "Nog geen acties met een ster voor {0}. Geef per pijler één actie een ster om er deze maand op te focussen.",
+  "Keep the earlier star of 1 more pillar": "Behoud de vorige ster van nog 1 pijler",
+  "Keep the earlier star of {0} more pillars": "Behoud de vorige ster van nog {0} pijlers",
+  "Track record": "Resultaten",
+  "{0} reached, {1} not reached": "{0} gehaald, {1} niet gehaald", "{0} of {1} reached": "{0} van {1} gehaald",
+  "✓ reached, ✗ not reached, ★ starred, no result yet. Click one to see the plan of that month.": "✓ gehaald, ✗ niet gehaald, ★ ster, nog geen resultaat. Klik erop om het plan van die maand te zien.",
+
+  // Change log
+  "Change log": "Logboek",
+  "No changes yet. Every edit from now on is listed here.": "Nog geen wijzigingen. Alles wat je vanaf nu aanpast, komt hier.",
+  "Show older changes": "Toon oudere wijzigingen", "(removed)": "(verwijderd)",
+  "{0}: action {1}": "{0}: actie {1}", "{0}: {1}, score {2}": "{0}: {1}, score {2}", "{0}: spotlight {1}": "{0}: focus {1}",
+  "{0}: action plan {1} ({2})": "{0}: actieplan {1} ({2})", "{0}: result {1} ({2})": "{0}: resultaat {1} ({2})", "{0}: attention point": "{0}: aandachtspunt",
+  "Chart title": "Titel van de chart", "Chart created": "Chart aangemaakt", "Chart saved from this browser": "Chart bewaard vanuit deze browser",
+  "Data imported, replacing what was on the chart": "Gegevens geïmporteerd, de vorige inhoud is vervangen",
+  "Chart reset, everything cleared": "Chart leeggemaakt, alles gewist",
+  "Changed in two places: this browser's version was kept, the Drive version of {0} was replaced": "Op twee plaatsen gewijzigd: de versie van deze browser is behouden, de Drive-versie van {0} is vervangen",
+
+  // Export, import, print, reset
+  "Export data": "Exporteren", "Import data": "Importeren", "Print": "Afdrukken", "Reset": "Alles wissen",
+  "Click again to clear this chart": "Klik nog eens om deze chart leeg te maken",
+  "Copy": "Kopiëren", "Copied": "Gekopieerd", "Selected: press Ctrl+C or Cmd+C": "Geselecteerd: druk op Ctrl+C of Cmd+C",
+  "Load": "Laden", "Loaded.": "Geladen.", "Choose .json file": "Kies een .json-bestand",
+  "Downloaded {0}. The same data is below if you prefer to copy it.": "{0} is gedownload. Dezelfde gegevens staan hieronder als je ze liever kopieert.",
+  "Your data as text. Copy it and keep it somewhere safe; paste it into Import data to restore.": "Je gegevens als tekst. Kopieer ze en bewaar ze op een veilige plaats. Plak ze bij Importeren om ze terug te zetten.",
+  "Paste exported data below, or choose an exported .json file. Loading replaces what is on the chart now.": "Plak hieronder geëxporteerde gegevens of kies een geëxporteerd .json-bestand. Laden vervangt wat er nu op de chart staat.",
+  "This export comes from a newer version of this page. Reload the page first.": "Deze export komt van een nieuwere versie van deze pagina. Herlaad eerst de pagina.",
+  "That is not chart data. Paste the full export, starting with {": "Dat zijn geen gegevens van een chart. Plak de volledige export, die begint met {",
+
+  // Google Drive
+  "Connect Google Drive": "Verbind Google Drive", "Disconnect": "Afmelden", "Reconnect": "Opnieuw verbinden",
+  "Try again": "Probeer opnieuw", "Retry": "Opnieuw", "Retry now": "Nu opnieuw proberen", "Reload": "Herladen",
+  "Connect your Google Drive to keep your chart safe and use it on any device.": "Verbind je Google Drive om je chart veilig te bewaren en op elk toestel te gebruiken.",
+  "Connect to load and save your charts ({0}).": "Verbind om je charts te laden en te bewaren ({0}).",
+  "The owner of this page then sees your email address and number of charts, not the content.": "De eigenaar van deze pagina ziet dan je e-mailadres en je aantal charts, niet de inhoud.",
+  "Waiting for Google sign-in...": "Wachten op de aanmelding bij Google...",
+  "Syncing with Google Drive...": "Synchroniseren met Google Drive...",
+  "Opening chart...": "Chart openen...", "Saving...": "Bewaren...",
+  "Saved in Google Drive, {0}": "Bewaard in Google Drive, {0}",
+  "Connected{0}. Your file is created with your first entry.": "Verbonden{0}. Je bestand wordt aangemaakt zodra je iets invult.",
+  "Google sign-in expired.": "Je aanmelding bij Google is verlopen.",
+  "Your latest edits are kept in this browser: reconnect to save them.": "Je laatste wijzigingen staan nog in deze browser: verbind opnieuw om ze te bewaren.",
+  "Reconnect to keep saving.": "Verbind opnieuw om te blijven bewaren.",
+  "No connection to Google Drive. Edits are kept in this browser and saved when you are back online.": "Geen verbinding met Google Drive. Wijzigingen blijven in deze browser en worden bewaard zodra je weer online bent.",
+  "You have edits that are not in Drive yet.": "Je hebt wijzigingen die nog niet in Drive staan.",
+  "You have edits that are not in Drive yet. They stay in this browser for when you reconnect. Click Disconnect again to continue.": "Je hebt wijzigingen die nog niet in Drive staan. Ze blijven in deze browser tot je opnieuw verbindt. Klik nog eens op Afmelden om door te gaan.",
+  "This chart was changed in two places. Drive version: {0}. This browser: {1}. Which one do you want to keep? Export data first if you are not sure.": "Deze chart is op twee plaatsen gewijzigd. Versie in Drive: {0}. Deze browser: {1}. Welke wil je behouden? Exporteer eerst je gegevens als je twijfelt.",
+  "unknown date": "onbekende datum",
+  "Keep Drive version": "Behoud versie in Drive", "Keep this browser's version": "Behoud versie van deze browser",
+  "The file of this chart is no longer in your Google Drive. Do you want to save it again, or remove it here too?": "Het bestand van deze chart staat niet meer in je Google Drive. Wil je het opnieuw bewaren of hier ook verwijderen?",
+  "Save it again": "Opnieuw bewaren", "Remove it here": "Hier verwijderen",
+  "Your chart was saved by a newer version of this page. Nothing was changed. Reload the page to get the latest version (this can take 10 minutes after an update).": "Je chart is bewaard door een nieuwere versie van deze pagina. Er is niets gewijzigd. Herlaad de pagina voor de laatste versie (dat kan tot 10 minuten na een update duren).",
+  "Google Drive is not set up yet: add your client ID to config.js. Until then, everything stays in this browser.": "Google Drive is nog niet ingesteld: zet je client-ID in config.js. Tot dan blijft alles in deze browser.",
+  "This browser blocks local storage, so edits are lost on reload unless they are saved in Drive.": "Deze browser blokkeert lokale opslag. Wijzigingen gaan verloren bij het herladen, tenzij ze in Drive bewaard zijn.",
+  "The LOG_URL in config.js is not a valid Apps Script address, so logging is off.": "De LOG_URL in config.js is geen geldig Apps Script-adres, dus er wordt niets gelogd.",
+
+  // Several charts
+  "Switch, add or rename charts": "Wissel van chart, voeg er een toe of wijzig de naam", "Your charts": "Je charts",
+  "Connect Google Drive to add, switch or delete charts.": "Verbind Google Drive om charts toe te voegen, te wisselen of te verwijderen.",
+  "New chart": "Nieuwe chart", "Title, e.g. Career 2027": "Titel, bv. Loopbaan 2027", "Create": "Aanmaken",
+  "Title of this chart": "Titel van deze chart", "Rename": "Naam wijzigen", "Renamed.": "Naam gewijzigd.", "Type a title first.": "Typ eerst een titel.",
+  "Delete this chart": "Deze chart verwijderen", "Close": "Sluiten",
+  "Click again to delete {0}": "Klik nog eens om {0} te verwijderen",
+  "The file moves to the bin of your Google Drive, where you can restore it for 30 days.": "Het bestand gaat naar de prullenbak van je Google Drive. Daar kun je het 30 dagen lang terugzetten.",
+  "Your last edits are not saved yet, so nothing was changed. Try again in a moment.": "Je laatste wijzigingen zijn nog niet bewaard, dus er is niets veranderd. Probeer het zo meteen opnieuw.",
+  "That chart was saved by a newer version of this page. Reload the page first.": "Die chart is bewaard door een nieuwere versie van deze pagina. Herlaad eerst de pagina.",
+  "The file of that chart cannot be read, so it was not opened.": "Het bestand van die chart is niet leesbaar en is dus niet geopend.",
+  "That chart is no longer in your Google Drive.": "Die chart staat niet meer in je Google Drive.",
+
+  // Problems
+  "The file of this chart cannot be read, so nothing was overwritten. Restore an older version in Google Drive (right-click the file, File information, Manage versions), then retry.": "Het bestand van deze chart is niet leesbaar, dus er is niets overschreven. Zet in Google Drive een oudere versie terug (klik met de rechtermuisknop op het bestand, Bestandsinformatie, Versies beheren) en probeer opnieuw.",
+  "Google Drive answered: {0}": "Google Drive antwoordde: {0}",
+  "Something went wrong on this page: {0}": "Er ging iets mis op deze pagina: {0}",
+  "The Google sign-in script did not load. Check your connection or ad blocker, then reload the page.": "De aanmelding van Google kon niet laden. Controleer je verbinding of adblocker en herlaad de pagina.",
+  "Google sign-in failed: {0}.": "Aanmelden bij Google is mislukt: {0}.", "no access given": "geen toegang gegeven",
+  "Drive access was not ticked on the Google screen. Connect again and allow it.": "De toegang tot Drive was niet aangevinkt op het scherm van Google. Verbind opnieuw en sta het toe.",
+  "Google gave this page more access than it needs, so the sign-in was refused. Tell the owner of this page.": "Google gaf deze pagina meer toegang dan nodig, dus de aanmelding is geweigerd. Meld dit aan de eigenaar van deze pagina.",
+  "Your browser blocked the Google window. Allow pop-ups for this site and try again.": "Je browser blokkeerde het venster van Google. Sta pop-ups toe voor deze site en probeer opnieuw.",
+
+  // Bottom of the page
+  "Your charts are stored in your own Google Drive and in this browser.": "Je charts worden bewaard in je eigen Google Drive en in deze browser.",
+  "The owner of this page can see your email address and number of charts, not the content.": "De eigenaar van deze pagina kan je e-mailadres en je aantal charts zien, niet de inhoud.",
+  "Privacy policy": "Privacybeleid"
+};

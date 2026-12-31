@@ -1,0 +1,10 @@
+index.html
+app.js
+style.css
+icon.png
+config.js
+lang-nl.js
+privacy.html
+en/index.html
+nl/index.html
+nl/privacy.html

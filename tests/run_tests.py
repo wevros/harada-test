@@ -14,7 +14,7 @@ import argparse, http.server, json, mimetypes, os, re, shutil, subprocess, sys, 
 from urllib.parse import parse_qs, unquote, urlparse
 from playwright.sync_api import sync_playwright
 
-SITE_FILES = ['index.html', 'app.js', 'style.css', 'icon.png', 'config.js', 'privacy.html']
+OLD_FILES = ['index.html', 'app.js', 'style.css', 'icon.png', 'config.js', 'privacy.html']      # versions without site-files.txt
 SAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'samples')
 FAKE_LOG = 'https://script.google.com/macros/s/AKtest_1-2/exec'
 GOOGLE = """window.google={accounts:{oauth2:{hasGrantedAllScopes:()=>true,initTokenClient:c=>{window.__asked={scope:c.scope,include:c.include_granted_scopes};return{requestAccessToken:()=>setTimeout(()=>c.callback({access_token:window.__who||'ann',expires_in:3600,scope:window.__scope||c.scope}),20)}}}}};"""
@@ -38,6 +38,14 @@ def check(title, basic=False):
 def sample(n):
     with open(os.path.join(SAMPLES, f'format-{n}.json'), encoding='utf-8') as f: return json.load(f)
 
+def site_files(folder):
+    return read(folder, 'site-files.txt').split() if os.path.isfile(os.path.join(folder, 'site-files.txt')) else OLD_FILES
+
+def dutch(folder):
+    """The Dutch texts, read from lang-nl.js."""
+    r = subprocess.run(['node', '-e', 'global.window={};eval(require("fs").readFileSync(process.argv[1],"utf8"));console.log(JSON.stringify(window.HARADA_NL))', os.path.join(folder, 'lang-nl.js')], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
 def read(folder, name):
     with open(os.path.join(folder, name), encoding='utf-8') as f: return f.read()
 
@@ -59,7 +67,10 @@ class World:
             def log_message(self, *a): pass
             def do_GET(self):
                 path = re.sub(r'^/harada-2027-test/', '/', urlparse(self.path).path)
-                file = os.path.join(world.folder, 'index.html' if path == '/' else path.lstrip('/'))
+                file = os.path.join(world.folder, path.lstrip('/'))
+                if os.path.isdir(file):                          # like GitHub Pages: /nl goes to /nl/, and /nl/ shows nl/index.html
+                    if not self.path.split('?')[0].endswith('/'): self.send_response(301); self.send_header('Location', urlparse(self.path).path + '/'); self.end_headers(); return
+                    file = os.path.join(file, 'index.html')
                 if not os.path.isfile(file): self.send_response(404); self.end_headers(); return
                 with open(file, 'rb') as f: data = f.read()
                 self.send_response(200); self.send_header('Content-Type', mimetypes.guess_type(file)[0] or 'text/plain')
@@ -125,9 +136,9 @@ class World:
     # ---- things a user does
     def connect(self, p, who='ann'):
         p.evaluate('w=>{window.__who=w}', who); p.click('[data-g="connect"]')
-        p.wait_for_function("()=>/Saved in|first entry/.test(document.getElementById('hd-text').textContent)")
+        p.wait_for_function("()=>/Saved in|first entry|Bewaard in|zodra je iets invult/.test(document.getElementById('hd-text').textContent)")
     def until(self, p, text, where='#hd-text'):
-        p.wait_for_function('([q,s])=>document.querySelector(q).textContent.includes(s)', arg=[where, text])
+        p.wait_for_function("([q,s])=>(document.querySelector(q)||{textContent:''}).textContent.includes(s)", arg=[where, text])
     def saved(self, p): self.until(p, 'Saving'); self.until(p, 'Saved in')
     def load(self, p, data):
         p.click('#hm-imp'); p.fill('#hm-iota', data if isinstance(data, str) else json.dumps(data)); p.click('[data-a="load"]')
@@ -153,10 +164,10 @@ def same(a, b, why=''): assert a == b, f'{why}\n  expected: {json.dumps(b)[:600]
 # ===================================================== the files themselves
 @check('All files are there and the code has no syntax errors', basic=True)
 def files_ok(w):
-    for f in SITE_FILES: assert os.path.isfile(os.path.join(w.new, f)), f'{f} is missing'
+    for f in site_files(w.new): assert re.fullmatch(r'([a-z0-9-]+/)*[a-z0-9-]+\.(html|js|css|png)', f) and os.path.isfile(os.path.join(w.new, f)), f'{f} is missing or not a website file'
     node = shutil.which('node')
     if node:
-        for f in ('app.js', 'config.js'):
+        for f in [x for x in site_files(w.new) if x.endswith('.js')]:
             r = subprocess.run([node, '--check', os.path.join(w.new, f)], capture_output=True, text=True)
             assert r.returncode == 0, f'{f}: {r.stderr[:500]}'
 
@@ -180,8 +191,9 @@ def nothing_private(w):
 
 @check('Browsers will load the new files instead of old copies')
 def cache_versions(w):
-    for f in ('app.js', 'style.css'):
+    for f in [x for x in site_files(w.new) if x in ('app.js', 'style.css') or x.startswith('lang-')]:
         v = [re.search(re.escape(f) + r'\?v=(\d+)', read(x, 'index.html')) for x in (w.new, w.live)]
+        for page in ('nl/index.html', 'en/index.html'): assert f'../{f}?v={v[0] and v[0][1]}"' in read(w.new, page), f'{page} should use the same ?v= number for {f} as index.html'
         assert v[0], f'{f} has no ?v= number in index.html'
         if v[1] and read(w.new, f) != read(w.live, f): assert int(v[0][1]) > int(v[1][1]), f'{f} changed, so its ?v= number in index.html must be higher than {v[1][1]}'
 
@@ -411,11 +423,15 @@ def pipeline(w):
         t = read(folder, f)
         for use in re.findall(r'uses:\s*(\S+)', t): assert re.fullmatch(r'actions/[\w-]+@[0-9a-f]{40}', use), f'{f}: {use} is not a fixed version made by GitHub'
         assert 'pull_request' not in t and 'secrets.' not in t, f'{f}: must not run code of strangers or use secrets'
+        assert 'site-files.txt' in t, f'{f}: is out of date, it does not use site-files.txt'
+    if os.environ.get('GITHUB_REPOSITORY', '').endswith('/harada-2027') and set(site_files(w.new)) != set(OLD_FILES):      # running from the publish button
+        assert 'site-files.txt' in read(w.live, '.github/workflows/publish-live.yml'), 'publish-live.yml in harada-2027 is out of date: it would leave out pages. Update that file first.'
     for line in read(w.new, 'tests/requirements.txt').splitlines() if os.path.isfile(os.path.join(w.new, 'tests/requirements.txt')) else []:
         assert not re.match(r'\w', line) or '==' in line, f'tests/requirements.txt: {line} has no fixed version'
 
 @check('Security policy blocks foreign code and foreign addresses', basic=False)
 def policy(w):
+    policies = {re.search(r'Content-Security-Policy" content="([^"]+)"', read(w.new, p))[1] for p in ('index.html', 'nl/index.html', 'en/index.html')}; assert len(policies) == 1, 'The three pages have different security policies'
     found = dict(x.strip().split(' ', 1) for x in re.search(r'Content-Security-Policy" content="([^"]+)"', read(w.new, 'index.html'))[1].split(';')); same(found, POLICY, 'The security policy in index.html changed')
     w.log_url = FAKE_LOG; a = w.device(connect=False); a.unroute('https://accounts.google.com/**')
     a.context.route('https://accounts.google.com/**', lambda x: x.fulfill(content_type='text/javascript', body='window.hacked=2'))
@@ -424,6 +440,60 @@ def policy(w):
       for(const u of ['https://evil.example/','https://script.google.com/macros/s/OTHER/exec','https://www.googleapis.com/gmail/v1/users/me/messages'])fetch(u,{mode:'no-cors',method:'POST',body:'x'}).then(()=>r.push('sent'),()=>r.push('blocked'))}""")
     a.wait_for_function('()=>window.r.length==3'); a.wait_for_timeout(300); assert a.evaluate('()=>[window.hacked||0,...window.r]') == [0, 'blocked', 'blocked', 'blocked'] and w.log == [] and not [u for u in w.leaks if 'evil' in u]
     a.goto(w.origin + '/privacy.html'); a.set_content(f'<iframe src="{w.url}"></iframe>'); f = a.frame_locator('iframe'); f.locator('text=in its own tab').wait_for(); assert f.locator('#hm-grid').count() == 0
+
+# ===================================================== languages
+@check('Dutch: every text has a translation, and nothing is left over')
+def translations(w):
+    code, nl = read(w.new, 'app.js'), dutch(w.new)
+    used = {json.loads('"' + k.replace("\\'", "'").replace('"', '\\"') + '"') for k in re.findall(r"\bT\('((?:[^'\\]|\\.)*)'", code)} - {'text'}
+    used |= {json.loads('"' + v + '"') for v in re.findall(r"T\((?:v|x\.done|y\.done)\|\|'([^']+)'\)", code)} | {'Behind', 'On track', 'Ahead', 'Reached', 'Not reached', 'Theme', 'Pillar name', 'Chart title'} | set('Start Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split())
+    used |= {e for e in re.findall(r"'(Chart created|Chart saved from this browser|Data imported, [^']+|Chart reset, [^']+)'", code)}
+    assert not used - set(nl), f'No Dutch text in lang-nl.js for: {sorted(used - set(nl))}'
+    assert not set(nl) - used, f'In lang-nl.js but not used in app.js: {sorted(set(nl) - used)}'
+    for k, v in nl.items():
+        assert v.strip() and '"' not in v and '<' not in v, f'Not allowed in a Dutch text: {v}'
+        assert set(re.findall(r'\{\d\}', k)) == set(re.findall(r'\{\d\}', v)), f'The parts between {{ }} differ: {k}'
+    loose = re.findall(r"(?:say|iomsg)\('[^']+|set\('error','[^']+", code); assert not loose, f'Text without translation: {loose}'
+    assert 'PILLARS_NL' in read(w.new, 'config.js')
+
+@check('Dutch: no English is left anywhere on the screen')
+def no_english(w):
+    # Every translation is replaced by its marked version. Text on screen without a mark was forgotten.
+    marked = 'window.HARADA_NL=' + json.dumps({k: ('\u27e6' + v + '\u27e7') for k, v in dutch(w.new).items()})
+    s = sample(4); mine = ' '.join([s['theme'], 'Balance Calm Second Mijn chart ann@example.com TEST NL EN English Nederlands', re.search(r'PILLARS_NL: \[(.*?)\]', read(w.new, 'config.js'), re.S)[1]] + [p['name'] + ' ' + p['attentionPoint'] + ' '.join(a['text'] for a in p['actions']) + ' '.join(x['plan'] for x in p['stars'].values()) for p in s['pillars']])
+    look = """mine=>{const bad=new Set(),ok=t=>{t=t.replace(/\u27e6[^\u27e6\u27e7]*(\u27e6[^\u27e6\u27e7]*\u27e7[^\u27e6\u27e7]*)*\u27e7/g,' ');return (t.match(/[A-Za-z]{2,}/g)||[]).every(x=>mine.includes(x));};
+      const it=document.createTreeWalker(document.getElementById('hm-app'),NodeFilter.SHOW_TEXT);while(it.nextNode())if(!it.currentNode.parentElement.closest('#hm-iota,#hm-logb h3')&&!ok(it.currentNode.data))bad.add(it.currentNode.data.trim());
+      for(const e of document.querySelectorAll('#hm-app *'))for(const a of ['title','aria-label','placeholder'])if(e.hasAttribute(a)&&!ok(e.getAttribute(a)))bad.add(a+': '+e.getAttribute(a));return [...bad].slice(0,8);}"""
+    for phone in (False, True):
+        a = w.device(connect=False, url=w.origin + '/nl/', viewport={'width': 390 if phone else 1300, 'height': 900}); a.context.route('**/lang-nl.js*', lambda r: r.fulfill(content_type='text/javascript; charset=utf-8', body=marked)); a.reload()
+        see = lambda where: same(a.evaluate(look, mine), [], f'Not translated ({where})')
+        see('start')
+        if phone: a.click('#hm-nav [data-v="more"]')
+        w.load(a, s); see('after import'); a.click('#hm-exp'); a.click('#hm-log summary'); a.wait_for_selector('#hm-logb li'); a.click('#hm-reset')
+        see('export and log')
+        w.menu(a); see('menu, not connected'); a.click('[data-m="close"]'); a.click('[data-g="connect"]'); a.wait_for_function("()=>(document.getElementById('hd')||{}).className==='ok'"); w.menu(a); a.fill('#hd-new', 'Second'); a.click('[data-m="del"]'); see('menu, connected'); a.click('[data-m="close"]')
+        if phone: a.click('#hm-nav [data-v="score"]')
+        for m in ('0', '1', '3', '12'):
+            a.select_option('#hm-month', m); a.click('.hm-chip[data-p="0"]'); see(f'month {m}')
+        a.select_option('#hm-month', '0'); a.click('#hm-star3'); see('moving a star')
+
+@check('Languages: /nl and /en work, and switching keeps your edits, sign-in and place')
+def languages(w):
+    for path, lang, word in (('/nl', 'nl', 'Verbind Google Drive'), ('/nl/', 'nl', 'Verbind Google Drive'), ('/en', 'en', 'Connect Google Drive'), ('/en/', 'en', 'Connect Google Drive')):
+        a = w.device(connect=False, url=w.origin + path); assert a.evaluate('()=>document.documentElement.lang') == lang and word in a.inner_text('#hd-btns') and a.url == w.origin + path.rstrip('/') + '/', path
+        a.goto(w.url); assert word in a.inner_text('#hd-btns'), 'The normal address should remember the language'
+    b = w.device(connect=False, locale='nl-BE'); assert 'Verbind' in b.inner_text('#hd-btns'), 'A Dutch browser should start in Dutch'
+    a = w.device(url=w.origin + '/en/'); assert a.input_value('#hm-name') == 'Health'; a.fill('#hm-t0', 'Run'); a.click('#hm-star0'); a.fill('#hm-plan', 'typed just before switching'); a.click('.hm-chip[data-p="0"]')
+    a.click('#hd-lang [data-l="nl"]'); w.until(a, 'Bewaard in'); assert a.url.endswith('/nl/')
+    assert a.input_value('#hm-plan') == 'typed just before switching' and w.chart()['pillars'][0]['stars'], 'The last edit is gone'
+    first = json.loads(w.files()[0]['body']); assert a.input_value('#hm-name') == 'Gezondheid' and first['pillars'][0]['name'] == 'Health', 'Standard names are translated on screen only'
+    a.click('#hm-s0 [data-v="Ahead"]'); a.click('#hm-spot [data-v="Not reached"]'); assert 'Niet gehaald' in a.inner_text('#hm-spot') and 'Voorop' in a.inner_text('#hm-s0')
+    w.until(a, 'Bewaren'); w.until(a, 'Bewaard in'); c = w.chart()
+    assert 'Ahead' in c['pillars'][0]['actions'][0]['scores'].values() and [x['done'] for x in c['pillars'][0]['stars'].values()] == ['Not reached'] and all('actieplan' not in x['w'] for x in c['log']), 'Charts must be stored without language'
+    a.click('#hm-log summary'); a.wait_for_selector('#hm-logb li'); t = a.inner_text('#hm-logb'); assert 'Gezondheid: actieplan' in t and 'Niet gehaald' in t and 'spotlight' not in t, t
+    a.select_option('#hm-month', '5'); a.click('.hm-chip[data-p="6"]'); a.click('#hd-lang [data-l="en"]'); w.until(a, 'Saved in'); assert a.input_value('#hm-month') == '5' and a.input_value('#hm-name') == 'Learn'
+    a.goto(w.origin + '/harada-2027-test/nl/'); assert a.locator('.hd-test').count() == 1 and a.input_value('#hm-t0') == '', 'The Dutch test page must use test data'
+    a.goto(w.origin + '/nl/'); assert a.get_attribute('#ft-p', 'href').endswith('/nl/privacy.html'); a.click('#ft-p'); assert 'Privacybeleid' in a.inner_text('h1'); a.click('text=English'); assert 'Privacy policy' in a.inner_text('h1')
 
 # ===================================================== phone
 @check('Phone: all tabs work, nothing falls off the screen')
@@ -434,10 +504,11 @@ def phone(w):
     a.tap('.hm-tile[data-p="1"]'); assert a.is_visible('#hm-t0') and not a.is_visible('#hm-ov'); a.tap('#hm-s0 [data-v="Ahead"]'); w.saved(a)
     a.tap('[data-a="next"]'); assert 'Kitchen' in a.inner_text('.hm-chip.on')
     a.tap('#hm-nav [data-v="plans"]'); assert a.is_visible('#hm-trk') and not a.is_visible('#hm-ov') and not a.is_visible('#hm-ed')
-    for width in (320, 360, 390):
+    for lang, width in ((l, x) for l in ('en', 'nl') for x in (320, 360, 390)):
         a.set_viewport_size({'width': width, 'height': 740})
+        if a.get_attribute('html', 'lang') != lang: a.tap(f'#hd-lang [data-l="{lang}"]'); a.wait_for_function("()=>(document.getElementById('hd')||{}).className==='ok'")
         for v in ('chart', 'score', 'plans', 'more'):
-            a.tap(f'#hm-nav [data-v="{v}"]'); assert a.evaluate('()=>document.documentElement.scrollWidth') == width, f'{v} is too wide on a {width} px screen'
+            a.tap(f'#hm-nav [data-v="{v}"]'); assert a.evaluate('()=>document.documentElement.scrollWidth') == width, f'{v} ({lang}) is too wide on a {width} px screen'
             small = a.evaluate("""()=>[...document.querySelectorAll('button,select,textarea,input')].filter(x=>x.offsetParent&&x.type!=='file'&&!x.matches('.hm-m,.hm-ts button,.hm-c')&&x.getBoundingClientRect().height<30).map(x=>x.outerHTML.slice(0,90))""")
             assert not small, f'Too small to tap: {small}'
 
@@ -449,6 +520,8 @@ def pictures(browser, new, live, out):
         a = w.device(connect=False); w.load(a, sample(4)); w.connect(a); a.select_option('#hm-month', '1'); a.screenshot(path=f'{out}/computer.png', full_page=True)
         m = w.device(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)
         for v in ('chart', 'score', 'plans', 'more'): m.tap(f'#hm-nav [data-v="{v}"]'); m.screenshot(path=f'{out}/phone-{v}.png')
+        a.click('#hd-lang [data-l="nl"]'); w.until(a, 'Bewaard'); w.menu(a); a.screenshot(path=f'{out}/computer-nl.png', full_page=True); m.tap('#hm-nav [data-v="chart"]'); m.tap('#hd-lang [data-l="nl"]'); w.until(m, 'Bewaard')
+        for v in ('chart', 'score', 'plans', 'more'): m.tap(f'#hm-nav [data-v="{v}"]'); m.screenshot(path=f'{out}/phone-{v}-nl.png')
     finally: w.close()
 
 
