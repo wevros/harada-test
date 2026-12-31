@@ -67,7 +67,8 @@ jobs:
           persist-credentials: false
       - run: |
           mkdir site
-          cp new/{index.html,app.js,style.css,icon.png,config.js,privacy.html} site/
+          grep -qvE '^([a-z0-9-]+/)*[a-z0-9-]+\.(html|js|css|png)$' new/site-files.txt && { echo "::error::site-files.txt contains something that is not a website file."; exit 1; }
+          (cd new && xargs -a site-files.txt cp --parents -t ../site)
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
