@@ -9,7 +9,7 @@ window.HARADA_CONFIG = {
   // Connection log: paste the web app address of your Google Apps Script between the quotes.
   // It looks like https://script.google.com/macros/s/AKfy.../exec
   // Leave it empty to log nothing.
-  LOG_URL: "",
+  LOG_URL: "https://script.google.com/macros/s/AKfycbyplt9SAEWBauGhqbY42_vCykx_NmuKzwwiAl6AAez5prt1lg-ohynvtTSlIGYWz9n-JQ/exec",
 
   // Pillar names a new user starts with. Everyone can rename them in their own chart.
   PILLARS: [
