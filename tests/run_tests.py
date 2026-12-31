@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automated checks for the Harada chart.
 
-    python tests/run_tests.py --new . --live ../harada-2027
+    python tests/run_tests.py --new . --live ../harada
 
 --new   folder with the version to check
 --live  folder with the version that users have now (used to test the upgrade)
@@ -66,7 +66,7 @@ class World:
         class Handler(http.server.BaseHTTPRequestHandler):
             def log_message(self, *a): pass
             def do_GET(self):
-                path = re.sub(r'^/harada-2027-test/', '/', urlparse(self.path).path)
+                path = re.sub(r'^/[\w-]+-test/', '/', urlparse(self.path).path)
                 file = os.path.join(world.folder, path.lstrip('/'))
                 if os.path.isdir(file):                          # like GitHub Pages: /nl goes to /nl/, and /nl/ shows nl/index.html
                     if not self.path.split('?')[0].endswith('/'): self.send_response(301); self.send_header('Location', urlparse(self.path).path + '/'); self.end_headers(); return
@@ -78,7 +78,7 @@ class World:
         self.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.origin = f'http://127.0.0.1:{self.server.server_port}'
-        self.url, self.test_url = self.origin + '/index.html', self.origin + '/harada-2027-test/index.html'
+        self.url, self.test_url = self.origin + '/index.html', self.origin + '/harada-test/index.html'
 
     def close(self):
         for c in self.contexts:
@@ -424,8 +424,8 @@ def pipeline(w):
         for use in re.findall(r'uses:\s*(\S+)', t): assert re.fullmatch(r'actions/[\w-]+@[0-9a-f]{40}', use), f'{f}: {use} is not a fixed version made by GitHub'
         assert 'pull_request' not in t and 'secrets.' not in t, f'{f}: must not run code of strangers or use secrets'
         assert 'site-files.txt' in t, f'{f}: is out of date, it does not use site-files.txt'
-    if os.environ.get('GITHUB_REPOSITORY', '').endswith('/harada-2027') and set(site_files(w.new)) != set(OLD_FILES):      # running from the publish button
-        assert 'site-files.txt' in read(w.live, '.github/workflows/publish-live.yml'), 'publish-live.yml in harada-2027 is out of date: it would leave out pages. Update that file first.'
+    if not os.environ.get('GITHUB_REPOSITORY', '-test').endswith('-test') and set(site_files(w.new)) != set(OLD_FILES):      # running from the publish button
+        assert 'site-files.txt' in read(w.live, '.github/workflows/publish-live.yml'), 'publish-live.yml in the live repository is out of date: it would leave out pages. Update that file first.'
     for line in read(w.new, 'tests/requirements.txt').splitlines() if os.path.isfile(os.path.join(w.new, 'tests/requirements.txt')) else []:
         assert not re.match(r'\w', line) or '==' in line, f'tests/requirements.txt: {line} has no fixed version'
 
@@ -492,7 +492,7 @@ def languages(w):
     assert 'Ahead' in c['pillars'][0]['actions'][0]['scores'].values() and [x['done'] for x in c['pillars'][0]['stars'].values()] == ['Not reached'] and all('actieplan' not in x['w'] for x in c['log']), 'Charts must be stored without language'
     a.click('#hm-log summary'); a.wait_for_selector('#hm-logb li'); t = a.inner_text('#hm-logb'); assert 'Gezondheid: actieplan' in t and 'Niet gehaald' in t and 'spotlight' not in t, t
     a.select_option('#hm-month', '5'); a.click('.hm-chip[data-p="6"]'); a.click('#hd-lang [data-l="en"]'); w.until(a, 'Saved in'); assert a.input_value('#hm-month') == '5' and a.input_value('#hm-name') == 'Learn'
-    a.goto(w.origin + '/harada-2027-test/nl/'); assert a.locator('.hd-test').count() == 1 and a.input_value('#hm-t0') == '', 'The Dutch test page must use test data'
+    a.goto(w.origin + '/harada-test/nl/'); assert a.locator('.hd-test').count() == 1 and a.input_value('#hm-t0') == '', 'The Dutch test page must use test data'
     a.goto(w.origin + '/nl/'); assert a.get_attribute('#ft-p', 'href').endswith('/nl/privacy.html'); a.click('#ft-p'); assert 'Privacybeleid' in a.inner_text('h1'); a.click('text=English'); assert 'Privacy policy' in a.inner_text('h1')
 
 # ===================================================== phone

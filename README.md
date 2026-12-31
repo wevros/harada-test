@@ -18,10 +18,10 @@ A one-page planning tool: 8 pillars, 8 actions each, scored every month. Each pe
 ## Part 1: put the page online (GitHub)
 
 1. Sign in at https://github.com with a personal account, or create one.
-2. Click **+**, then **New repository**. Name it `harada-2027`, set it to **Public** and create it.
+2. Click **+**, then **New repository**. Name it `harada`, set it to **Public** and create it.
 3. Choose **uploading an existing file**, drag in the seven files `index.html`, `app.js`, `style.css`, `icon.png`, `config.js`, `privacy.html` and `README.md`, then click **Commit changes**.
 4. Go to **Settings > Pages**. Under **Source** pick **Deploy from a branch**, choose branch **main** and folder **/ (root)**, then **Save**.
-5. Wait up to 10 minutes, then open `https://YOUR-USERNAME.github.io/harada-2027/`.
+5. Wait up to 10 minutes, then open `https://YOUR-USERNAME.github.io/harada/`.
 
 You should see the chart with the message that Google Drive is not set up yet.
 
@@ -39,7 +39,7 @@ Use your personal Google account. A work account may block this.
 5. Go to **Audience > Test users** and add your own Gmail address and your partner's.
 6. Go to **Clients > Create client**:
    - Application type: **Web application**
-   - Authorized JavaScript origins: `https://YOUR-USERNAME.github.io` (no `/harada-2027`, no slash at the end)
+   - Authorized JavaScript origins: `https://YOUR-USERNAME.github.io` (no `/harada`, no slash at the end)
    - Redirect URIs: leave empty
 7. Copy the **Client ID**. You do not need the client secret.
 
@@ -77,6 +77,10 @@ Good to know:
 - Charts are stored without language: scores and results keep an English code, and the change log is stored in English and translated on screen. One chart can be used in both languages.
 - Standard pillar names (`PILLARS` and `PILLARS_NL` in `config.js`) and "My chart" are shown in the chosen language until someone changes them. Text that users type is never translated.
 
+## Changing the address
+
+The pipeline reads the repository names itself: the test repository must have the same name as the live one, with `-test` behind it. To change the address, rename both repositories, start both pipelines once, and put a forwarding page on the old name. Charts do not depend on the address.
+
 ## How it stores charts
 
 - **File names:** `Harada 2027 - TITLE.json`. A chart made before there were several charts keeps the name `harada-2027.json` until it is renamed. The test site uses `Harada 2027 TEST - TITLE.json`.
@@ -89,18 +93,18 @@ Good to know:
 **Step-by-step manual: [HOW-TO-UPDATE.md](HOW-TO-UPDATE.md).** This section explains what happens behind it.
 
 ```
-change in harada-2027-test  ->  automated checks  ->  test site  ->  you try it  ->  "Publish to LIVE"  ->  checks again  ->  live site
+change in harada-test  ->  automated checks  ->  test site  ->  you try it  ->  "Publish to LIVE"  ->  checks again  ->  live site
 ```
 
-1. **Every change goes into `harada-2027-test`.** The checks start by themselves (tab **Actions**, a few minutes). Only if all of them pass, the test site is updated. If one fails, the test site keeps the old version and GitHub emails you.
-2. **Try it** on https://YOUR-USERNAME.github.io/harada-2027-test/, on a computer and a phone.
-3. **Approve:** in the repository `harada-2027`, open **Actions > Publish to LIVE > Run workflow**. This is the approval. It takes exactly what is on the test site, runs all checks again, including the upgrade of a chart from the version that is live now, and only then updates the live site.
+1. **Every change goes into `harada-test`.** The checks start by themselves (tab **Actions**, a few minutes). Only if all of them pass, the test site is updated. If one fails, the test site keeps the old version and GitHub emails you.
+2. **Try it** on https://YOUR-USERNAME.github.io/harada-test/, on a computer and a phone.
+3. **Approve:** in the repository `harada`, open **Actions > Publish to LIVE > Run workflow**. This is the approval. It takes exactly what is on the test site, runs all checks again, including the upgrade of a chart from the version that is live now, and only then updates the live site.
 
 Each live version gets a label such as `live-20270105-1830`.
 
 **Go back to an earlier version:** run **Publish to LIVE** and type the label. This is refused if the earlier version cannot read charts saved by the current one.
 
-**Never upload files to `harada-2027` directly.** They would not go live, and the next publish replaces them.
+**Never upload files to `harada` directly.** They would not go live, and the next publish replaces them.
 
 ### What the checks cover
 
@@ -108,7 +112,7 @@ Each live version gets a label such as `live-20270105-1830`.
 
 What it cannot check is the real Google sign-in. That is why step 2 stays necessary.
 
-Run it on your own computer: `pip install -r tests/requirements.txt`, `playwright install chromium`, then `python tests/run_tests.py --new . --live ../harada-2027`.
+Run it on your own computer: `pip install -r tests/requirements.txt`, `playwright install chromium`, then `python tests/run_tests.py --new . --live ../harada`.
 
 **For whoever changes the code**
 - If the data format changes, raise `VER` in `app.js` and the version in `dataJSON`, keep `norm` able to read every older version, and add a sample to `tests/make_samples.py`.
@@ -125,15 +129,15 @@ Run it on your own computer: `pip install -r tests/requirements.txt`, `playwrigh
 ### Setting up the pipeline (once)
 
 1. In both repositories: **Settings > Pages > Source: GitHub Actions**.
-2. `harada-2027-test` needs the folder `tests` and the file `.github/workflows/test-site.yml`.
-3. `harada-2027` needs the file `.github/workflows/publish-live.yml`.
+2. `harada-test` needs the folder `tests` and the file `.github/workflows/test-site.yml`.
+3. `harada` needs the file `.github/workflows/publish-live.yml`.
 
 GitHub's upload box skips folders that start with a dot. Create the two workflow files with **Add file > Create new file** and type the full name, including `.github/workflows/`.
 
 ## Good to know
 
 - **Sign-in lasts about an hour.** After that, click **Reconnect**. Edits made in between are kept in the browser.
-- **In test mode, Google asks for permission again every 7 days.** To stop that, go to **Audience > Publish app**. If the button is greyed out, complete the **Branding** page first: home page `https://YOUR-USERNAME.github.io/harada-2027/`, privacy policy `https://YOUR-USERNAME.github.io/harada-2027/privacy.html`, authorized domain `YOUR-USERNAME.github.io`. Some people report the button stays grey anyway. The app keeps working in test mode.
+- **In test mode, Google asks for permission again every 7 days.** To stop that, go to **Audience > Publish app**. If the button is greyed out, complete the **Branding** page first: home page `https://YOUR-USERNAME.github.io/harada/`, privacy policy `https://YOUR-USERNAME.github.io/harada/privacy.html`, authorized domain `YOUR-USERNAME.github.io`. Some people report the button stays grey anyway. The app keeps working in test mode.
 - **Older versions:** in Google Drive, right-click the file of the chart and look for **Manage versions** under **File information**. Google keeps older versions for a limited time.
 
 ## If something goes wrong
